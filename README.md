@@ -1,3 +1,13 @@
+# Automatika v0.13.3 — Editor gráfico de circuitos lógicos
+
+- Lienzo SVG con cuadrícula, paleta de siete puertas ANSI, arrastre de puertas desde la paleta o colocación mediante clic, selección y movimiento con ajuste a cuadrícula y prevención de solapamientos.
+- Conexión mediante terminales, ramificaciones automáticas, eliminación de conexiones y puertas, salida Q configurable y cuatro entradas interactivas más constantes 0 y 1.
+- Evaluación independiente de la posición, rechazo de ciclos, X para redes incompletas, tabla de verdad interactiva, ordenación y zoom. El inspector permite editar también con selectores.
+- Hasta 12 puertas en un lienzo fijo desplazable. El trazado ortogonal evita cajas de componentes y terminales ajenos; avisa si no encuentra ruta. No incluye por ahora guardado de circuitos, puntos de cable editables, circuitos secuenciales ni simulación de retardos.
+- 9 pruebas de modelo y 12 de interacción con DOM simulado superadas, más verificación de protección de terminales en el ejemplo. Pendiente comprobar la apariencia y gestos de ratón en navegador real. La descarga local del repositorio no fue posible por falta de resolución DNS.
+
+---
+
 # Automatika v0.13.2 — Editor combinacional ANSI
 
 - El editor de circuitos sustituye los bloques genéricos por símbolos ANSI vectoriales para AND, OR, NOT, NAND, NOR, XOR y XNOR.
