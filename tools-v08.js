@@ -33,7 +33,7 @@ function dgAnsiCircuit(nodes,values){
   x+=176;
  }
  used.forEach((s,i)=>pos[s]={x:18,y:38+i*28,out:102});
- const last=pos['G'+nodes.length],width=Math.max(480,last.out+116),height=gateTop+(nodes.length-1)*87+49;
+ const last=pos['G'+nodes.length],width=Math.max(480,...nodes.map((_,i)=>pos['G'+(i+1)].out+116)),height=gateTop+(nodes.length-1)*87+49;
  nodes.forEach((g,i)=>{
   const t=pos['G'+(i+1)],base={NAND:'AND',NOR:'OR',XNOR:'XOR'}[g.op]||g.op;
   [g.a,...(g.op==='NOT'?[]:[g.b])].forEach((s,j)=>{
