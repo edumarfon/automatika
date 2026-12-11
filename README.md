@@ -1,3 +1,12 @@
+# Automatika v0.11.1 — Actualización visual
+
+- Nueva ilustración vectorial de célula industrial en portada.
+- Iconos técnicos de las cuatro asignaturas, inspirados en la propuesta 01; documentación técnica se ha dibujado para completar la familia.
+- Biblioteca visual independiente en `visuals.js`; se conserva el logotipo del brazo robótico, el favicon, los simuladores y las rutas.
+- Pendiente de comprobación visual en navegador antes de integrar en `main`.
+
+---
+
 # Automatika v0.11 — Nueva identidad visual
 
 Anteriormente ARI Lab. Autor: Eduardo Márquez Font, profesor de Formación Profesional e ingeniero electrónico industrial.
