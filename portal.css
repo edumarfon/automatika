@@ -408,3 +408,21 @@ body{background:var(--bg);color:var(--ink)}
 .editorial-hero .hero-cover{display:block;width:100%;height:auto;max-width:480px;max-height:380px;object-fit:contain;border-radius:12px}
 :root[data-theme=dark] .editorial-hero .hero-cover{border:1px solid var(--line)}
 @media(max-width:620px){.editorial-hero .hero-visual{max-height:none;min-height:0;padding:12px 0 0}.editorial-hero .hero-cover{max-width:340px;max-height:255px}}
+
+/* v0.13.6 — originales de alta resolución y nuevas imágenes de asignatura */
+.editorial-hero .hero-cover{width:100%;height:auto;max-width:640px;max-height:none;object-fit:contain;display:block}
+.editorial-hero .hero-visual{min-width:0;max-height:none;overflow:visible}
+.subject-picture{position:relative;display:inline-block;width:84px;height:84px;flex-shrink:0;overflow:hidden;border-radius:12px;vertical-align:middle;background:#fff}
+.subject-picture img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.59);transform-origin:center}
+.subject-picture-documentacion img{transform:scale(1.37)}
+.modulecard.portal-module .module-art .subject-picture{width:104px;height:104px}
+.modulecard.portal-module .module-art{min-height:108px;align-items:flex-start}
+.portal-subhero .subart .subject-picture{display:block;width:176px;height:176px;margin:auto;border-radius:20px}
+.moduleicon .subject-picture,.resource-icon .subject-picture,.featured-art .subject-picture{width:100%;height:100%;border-radius:8px}
+.navlink .subject-picture{width:25px;height:25px;border-radius:5px}
+@media(max-width:620px){
+ .editorial-hero .hero-cover{max-width:100%;max-height:none}
+ .editorial-hero .hero-visual{padding-top:10px}
+ .modulecard.portal-module .module-art .subject-picture{width:68px;height:68px}
+ .modulecard.portal-module .module-art{min-height:70px}
+}

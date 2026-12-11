@@ -124,7 +124,10 @@ function editorialIcon(body, color='#e5f2f1', square=true){
  return '<svg class="technical-icon editorial-icon" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect x="3" y="3" width="122" height="122" rx="25" fill="'+color+'"/><g transform="translate(0 14)" stroke="#163b4e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'+body+'</g></svg>';
 }
 const subjectColors={ssp:'#e1f3ef',potencia:'#fcf1da',senh:'#e5effa',documentacion:'#eee7f6'};
-function editorialSubject(id){return editorialIcon(id==='potencia'?iconShapes.motor:subjectArtwork[id],subjectColors[id]||'#e5f2f1');}
+function editorialSubject(id){
+ const files={ssp:'asignatura-ssp.webp',potencia:'asignatura-potencia.webp',senh:'asignatura-senh.webp',documentacion:'asignatura-documentacion.webp'};
+ return files[id]?'<div class="subject-picture subject-picture-'+id+'" aria-hidden="true"><img src="'+files[id]+'" alt="" width="2048" height="2048" decoding="async"></div>':editorialIcon(subjectArtwork[id],subjectColors[id]||'#e5f2f1');
+}
 function resourceIllustration(t,s){
  const key=resourceIconKeys[t.id.split('/').pop()];
  if(t.id.endsWith('/cilindro'))return editorialSubject('senh');

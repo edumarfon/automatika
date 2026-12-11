@@ -1,3 +1,10 @@
+# Automatika v0.13.6 — Identidad visual en alta resolución
+
+- Portada original WebP de 2048 × 1536 píxeles, sin recompresión ni reducción. Los cuatro iconos originales de asignatura (2048 × 2048) se incorporan a las tarjetas, cabeceras y navegación. Se ajusta visualmente el margen blanco mediante CSS, sin modificar los archivos originales.
+- Imágenes verificadas contra los hashes Git de los cinco archivos facilitados. Se conservan el logo, favicon y simuladores. Pendiente validación visual en navegador real.
+
+---
+
 # Automatika v0.13.5 — Portada industrial y revisión
 
 - Nueva imagen de portada facilitada por el autor, conservando su composición. WebP de 480 × 360 px optimizado para el hero (10 236 bytes), con tamaño adaptable y texto alternativo. No es el archivo original a máxima resolución.
