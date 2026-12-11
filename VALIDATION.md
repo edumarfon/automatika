@@ -22,7 +22,7 @@ Base: v0.13.8, commit `37c6369dbc3d74d25af78764ba8a14512c851495`. Estado inicial
 | 3 | Funciones y circuitos lógicos | Mejorado | Funciones elementales y editor gráfico; revisar funciones combinadas, cableado y persistencia. |
 | 4 | Simplificación de funciones lógicas | Mejorado | Notación corregida; revisión matemática completa pendiente. |
 | 5 | Circuitos combinacionales | Mejorado | Modelo y fórmulas probados en v0.13.8; diagramas y hojas de datos pendientes de validación integral. |
-| 6 | Aritmética digital e instrucciones PLC | Analizado | Revisión 06: cálculos binarios correctos en pruebas; incidencias de operandos y precisión PLC. |
+| 6 | Aritmética digital e instrucciones PLC | Mejorado | v0.13.9: 329266 pruebas de modelo; 24 diagramas ANSI generados; revisión visual pendiente. |
 | 7 | Circuitos secuenciales digitales | Pendiente | Revisión individual y visual. |
 | 8 | Señales analógicas y conversión digital | Pendiente | Revisión individual y visual. |
 | 9 | Arquitectura y ejecución del PLC | Pendiente | Revisión individual y visual. |
@@ -107,6 +107,16 @@ Referencia: [STEP 7 V21, ROUND (S7-1200/S7-1500)](https://docs.tia.siemens.cloud
 ### Próximo rediseño
 
 Mantener cuatro apartados dentro del mismo laboratorio: sumadores/restadores, comparadores digitales, instrucciones matemáticas PLC, comparaciones y ventanas. No duplicar el laboratorio de memoria. Incorporar puertas ANSI de semisumador/sumador completo, propagación del acarreo por bits, comparación con signo y sin signo, bloques de instrucciones con tipos, ejemplos de límite y ejercicios. Conservar rutas y los contenidos válidos.
+
+## Revisión 06 — Implementación v0.13.9
+
+- Laboratorio de aritmética digital: patrones interactivos de 1, 4, 8, 16 y 32 bits, interpretación con/sin signo, C/B, V, Z y N, propagación seleccionable, equivalencias ANSI por etapas (conexiones mediante nombres de señal), ejercicios.
+- Comparadores: interpretación simultánea y primer bit diferente; comparador elemental ANSI.
+- Instrucciones PLC: 19 operaciones/conversiones; tipos SINT, USINT, INT, UINT, DINT, UDINT y REAL; validación previa, BigInt para cálculos enteros exactos, float32 en operandos y resultado, redondeo al par, EN/ENO didáctico, bloque estilo FBD y ejemplos SCL.
+- Ventanas: valores y deslizador, límites inclusivos, cuatro aplicaciones, alarma con histéresis y ejercicios.
+- 329266 comprobaciones automáticas del modelo y 24 de generación ANSI superadas. Prueba reproducible: `node tests/arithmetic.test.cjs`. No es una emulación exacta de STEP 7: OUT/ENO en error se simplifican, las conversiones fuera de rango se rechazan y no se cubre toda la matriz de tipos. Pendiente navegador real.
+
+ARI-01–07: abordadas mediante validación, redondeo, precisión, indicadores y anchuras ampliadas. ARI-08: notación y etiquetas separadas, pendiente inspección visual. ARI-09: EN/ENO incorporado con semántica didáctica; no equiparar a la gestión de errores de una CPU real. Referencias STEP 7: [ROUND](https://docs.tia.siemens.cloud/r/en-us/v21/fbd-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/round-round-numerical-value-s7-1200-s7-1500-s7-1200-g2), [CONVERT](https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/convert-convert-value-s7-1200-s7-1500-s7-1200-g2), [funciones matemáticas](https://docs.tia.siemens.cloud/r/en-us/v20/lad-s7-1200-s7-1500/math-functions-s7-1200-s7-1500). No se ha contrastado la matriz exhaustiva de tipos ni todos los estados de error por CPU.
 
 ## Criterios para cerrar una revisión
 

@@ -479,3 +479,19 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:620px){.cb-tabs button{font-size:11px;padding:7px 9px}.cb-config{gap:7px}.cb-field{min-width:115px}.cb-canvas{padding:4px}}
 
 .cb-selection{fill:none;stroke:#6190d7;stroke-width:7;stroke-dasharray:6 4;opacity:.8}.cb-pin-controls{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.cb-pin-controls button{font-size:12px;padding:6px 9px}.cb-pin-controls button[aria-pressed=true]{border-color:#008574;color:#008574;font-weight:700}
+
+/* v0.13.9 — digital arithmetic and PLC operations */
+.ar-lab{min-width:0;--ar-ink:#173c50;--ar-paper:#f8fbfc;--ar-body:#eaf4f5;--ar-high:#008574;--ar-low:#91a1ac;--ar-line:#c6d6dc}
+.ar-config{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}
+.ar-field{display:flex;flex-direction:column;gap:5px;flex:1 1 145px;max-width:260px;min-width:0;font-size:12px;font-weight:650}
+.ar-field input,.ar-field select{width:100%;min-width:0}
+.ar-slider-field{flex:1 1 100%;max-width:none}
+.ar-wordrow{display:flex;align-items:center;gap:10px;overflow:auto;padding:8px 0}.ar-wordrow>strong{flex:0 0 42px}.ar-wordbits{display:flex;gap:3px;flex-shrink:0}.ar-bit{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:27px;height:44px;background:var(--ar-body);color:var(--ar-ink);border:1px solid var(--ar-line);border-radius:5px;font:700 15px ui-monospace,monospace}.ar-bit small{font:10px system-ui;opacity:.8}.ar-bit.high{border-color:var(--ar-high);color:var(--ar-high)}button.ar-bit{cursor:pointer}button.ar-bit:hover{outline:2px solid #639dd0}.ar-bit.byte{margin-left:7px}.ar-bit.different{outline:2px solid #d5a038;outline-offset:1px}.ar-wordhex{white-space:nowrap;font:12px ui-monospace,monospace}
+.ar-flags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ar-flag{border:1px solid var(--ar-line);background:var(--ar-paper);color:var(--ar-ink);padding:8px 12px;border-radius:7px;display:inline-flex;align-items:center;gap:9px;font-size:12px}.ar-flag b{font:700 16px ui-monospace,monospace}.ar-flag b.high{color:var(--ar-high)}
+.ar-stages{display:flex;gap:7px;overflow:auto;padding:7px 3px 12px}.ar-stage{display:flex;flex-direction:column;gap:6px;min-width:76px;align-items:center;background:var(--ar-paper);color:var(--ar-ink);border:1px solid var(--ar-line);border-radius:7px;padding:8px;cursor:pointer}.ar-stage.selected{border:2px solid #4a93c4;padding:7px}.ar-stage small{font-size:10px}
+.ar-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0}.ar-comparison section{border:1px solid var(--ar-line);padding:12px;border-radius:8px}.ar-comparison h3{margin:0}
+.ar-diagram{overflow:auto;max-height:680px;background:var(--ar-paper);border:1px solid var(--ar-line);border-radius:9px;margin:14px 0;padding:8px;background-image:radial-gradient(var(--ar-line) .7px,transparent .7px);background-size:12px 12px}
+.ar-diagram svg{display:block;width:100%;height:auto;max-width:800px;margin:auto;font:12px system-ui;fill:var(--ar-ink)}
+.ar-shape{fill:var(--ar-body);stroke:var(--ar-ink);stroke-width:2}.ar-wire{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.ar-wire.high,.ar-wire.valid{stroke:var(--ar-high)}.ar-wire.low,.ar-wire.invalid{stroke:var(--ar-low)}.ar-wire.neutral{stroke:var(--ar-ink)}.ar-window-zone{fill:#63bca7;opacity:.5}.ar-pointer{stroke:#d18130;stroke-width:3}.ar-ref{stroke:#6299ce;stroke-width:2;stroke-dasharray:5 3}.ar-scl{padding:14px;background:var(--ar-paper);color:var(--ar-ink);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme=dark] .ar-lab{--ar-ink:#e0edf1;--ar-paper:#192b37;--ar-body:#294451;--ar-high:#65d5bf;--ar-low:#91a4af;--ar-line:#415864}
+@media(max-width:620px){.ar-config{gap:7px}.ar-field{flex-basis:125px}.ar-wordrow{gap:6px}.ar-diagram{padding:4px}.ar-bit{min-width:25px}}

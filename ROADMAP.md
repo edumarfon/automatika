@@ -1,6 +1,6 @@
 # Automatika — Hoja de ruta
 
-Estado de partida: v0.13.8. Plataforma educativa para Automatización y Robótica Industrial. 38 laboratorios y recursos, agrupados en cuatro asignaturas.
+Estado de partida de la hoja de ruta: v0.13.8. Última revisión funcional: v0.13.9. Plataforma educativa para Automatización y Robótica Industrial. 38 laboratorios y recursos, agrupados en cuatro asignaturas.
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ No hay fechas comprometidas. La secuencia puede ajustarse según las incidencias
 
 ## Prioridades inmediatas
 
-1. Aritmética digital e instrucciones PLC: distinguir resultado matemático, palabra, acarreo, préstamo y desbordamiento. Validar operandos y conversiones de Siemens.
+1. Aritmética digital e instrucciones PLC: mejoras publicadas en v0.13.9; pendiente validación visual y revisión de semántica específica de CPU.
 2. Circuitos secuenciales digitales: biestables, reloj, flancos y registros.
 3. Señales analógicas: cuantificación, ADC/DAC y escalado.
 4. Arquitectura del PLC, temporizadores, contadores y flancos.

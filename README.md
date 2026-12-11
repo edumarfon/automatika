@@ -1,3 +1,15 @@
+# Automatika v0.13.9 — Aritmética digital e instrucciones PLC
+
+- Laboratorio de aritmética digital: patrones interactivos de 1, 4, 8, 16 y 32 bits, interpretación con/sin signo, C/B, V, Z y N, propagación seleccionable, equivalencias ANSI por etapas (conexiones mediante nombres de señal), ejercicios.
+- Comparadores: interpretación simultánea y primer bit diferente; comparador elemental ANSI.
+- Instrucciones PLC: 19 operaciones/conversiones; tipos SINT, USINT, INT, UINT, DINT, UDINT y REAL; validación previa, BigInt para cálculos enteros exactos, float32 en operandos y resultado, redondeo al par, EN/ENO didáctico, bloque estilo FBD y ejemplos SCL.
+- Ventanas: valores y deslizador, límites inclusivos, cuatro aplicaciones, alarma con histéresis y ejercicios.
+- 329266 comprobaciones automáticas del modelo y 24 de generación ANSI superadas. Prueba reproducible: `node tests/arithmetic.test.cjs`. No es una emulación exacta de STEP 7: OUT/ENO en error se simplifican, las conversiones fuera de rango se rechazan y no se cubre toda la matriz de tipos. Pendiente navegador real.
+
+**Documentación:** [Hoja de ruta](ROADMAP.md) · [Historial](CHANGELOG.md) · [Validación](VALIDATION.md) · [Normas de desarrollo](AGENTS.md).
+
+---
+
 # Automatika v0.13.8 — Circuitos combinacionales
 
 **Documentación del proyecto:** [Hoja de ruta](ROADMAP.md) · [Historial de cambios](CHANGELOG.md) · [Validación e incidencias](VALIDATION.md) · [Normas de desarrollo](AGENTS.md).
