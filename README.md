@@ -1,3 +1,13 @@
+# Automatika v0.12.3 — Revisión 03: funciones lógicas
+
+- ANSI como representación predeterminada, alternancia IEC/KOP/FBD/SCL y negación algebraica con barra superior.
+- Siete funciones; NOT de una entrada y las demás de dos a cuatro. XOR y XNOR de más de dos entradas se definen por paridad; sus símbolos se representan mediante cascadas de XOR de dos entradas.
+- Tabla de verdad interactiva, recorrido manual y automático, minitérminos, cronograma discreto, siete ejemplos industriales con direcciones ilustrativas Siemens y siete modalidades de práctica.
+- Se conserva la finalidad de aprendizaje de funciones elementales; los editores de circuitos y PLC permanecen independientes.
+- Pruebas: 170 combinaciones contrastadas con referencia y equivalencia KOP, y 24 comprobaciones de interacción con DOM simulado. No se ha comprobado el aspecto de los SVG ni la temporización automática en un navegador real.
+
+---
+
 # Automatika v0.12.2 — Revisión 02: memoria Siemens S7
 
 - La ruta `#ssp/ud5/registro` se conserva y ahora abre Memoria y direccionamiento Siemens S7, un laboratorio inspirado en las tablas de variables de TIA Portal.
