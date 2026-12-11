@@ -1,3 +1,13 @@
+# Automatika v0.12.1 — Revisión 01: sistemas de numeración
+
+- Conversor simultáneo de cuatro bases, validación de literales IEC y STEP 7 clásico, separadores de dígitos, selección automática/BYTE/WORD/DWORD, bits interactivos, ocho procedimientos y modo práctica con corrección.
+- Se conserva el rango de enteros sin signo de 32 bits. No se truncan silenciosamente los valores al seleccionar un tamaño menor.
+- Revisión automatizada: 21 casos de análisis de entradas, 8 comprobaciones básicas de procedimientos y 13 interacciones con DOM simulado; pendiente validación visual y funcional en navegador real.
+- Revisión 02 (registro digital del PLC): 15 pruebas de estado con DOM simulado superadas; se detecta truncamiento silencioso al reducir anchura. Pendiente de mejoras didácticas y validación visual.
+- El resto de las herramientas conserva su implementación y rutas.
+
+---
+
 # Automatika v0.12 — Portal editorial
 
 - Portada clara con ilustración isométrica vectorial de célula industrial (robot, cinta y armario de control).
