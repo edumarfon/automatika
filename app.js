@@ -257,7 +257,7 @@ function converter(el){
   currentWidth=+width.value||(n<=255?8:n<=65535?16:32);
   const bits=format(n,2).padStart(currentWidth,'0').split('').map(Number);
   $('num-bits').innerHTML=Array.from({length:currentWidth/8},(_,j)=>`<div class="small">Byte ${currentWidth/8-1-j} · bits ${currentWidth-1-j*8}–${currentWidth-8-j*8}</div><div class="bits">${bits.slice(j*8,j*8+8).map((v,i)=>{const index=j*8+i,p=currentWidth-1-index;return `<div class="bitwrap"><small>b${p}</small><button class="bit ${v?'on':''}" type="button" data-num-bit="${index}" aria-label="Bit ${p}" aria-pressed="${!!v}">${v}</button><small>${2**p}</small></div>`}).join('')}</div>`).join('');
-  el.querySelectorAll('[data-num-bit]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.numBit,p=currentWidth-1-i;const next=n+(bits[i]?-1:1)*2**p;if(!+width.value)width.value=String(currentWidth);n=next;render(0,i)});
+  el.querySelectorAll('[data-num-bit]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.numBit,p=currentWidth-1-i;const next=n+(bits[i]?-1:1)*2**p;n=next;const nextWidth=+width.value||(n<=255?8:n<=65535?16:32);render(0,Math.max(0,nextWidth-1-p))});
   if(focus!==null)el.querySelector('[data-num-bit="'+focus+'"]')?.focus();
   $('num-weights').textContent=(bits.map((v,i)=>v?2**(currentWidth-1-i):null).filter(v=>v!==null).join(' + ')||'0')+' = '+n;
   const typed={8:'B',16:'W',32:'DW'}[currentWidth],hex=format(n,16);
@@ -271,7 +271,7 @@ function converter(el){
  $('num-example').onclick=()=>{n=178;activeBase=10;source.value='10';render()};
  $('num-clear').onclick=()=>{n=null;activeBase=10;render();fields[10].focus()};
  $('num-zero').onclick=()=>{n=0;render()};
- $('num-ones').onclick=()=>{n=2**currentWidth-1;if(!+width.value)width.value=String(currentWidth);render()};
+ $('num-ones').onclick=()=>{n=2**currentWidth-1;render()};
  let exercise=null,attempts=0,correct=0;
  function newExercise(){const w=+$('num-level').value,a=BASES[Math.floor(Math.random()*4)][0],other=BASES.filter(([b])=>b!==a),b=other[Math.floor(Math.random()*3)][0],value=Math.floor(Math.random()*2**w);exercise={a,b,value,done:false};$('num-question').textContent='Convierte '+format(value,a)+' (base '+a+') a base '+b+'.';$('num-answer').value='';$('num-feedback').textContent='';$('num-solution').innerHTML='';$('num-score').textContent='Aciertos: '+correct+' / '+attempts+' ejercicios corregidos';}
  function explanation(){const {a,b,value}=exercise;return numerationMethod(value,'pos',a)+(b===10?'':numerationMethod(value,'div'+b,a))}
