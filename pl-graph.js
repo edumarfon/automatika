@@ -1,6 +1,6 @@
 'use strict';
 // v0.13.4 — graphical PLC laboratories. The schema-1 simulation engines remain independent.
-const pgW=1160,pgH=800,pgStep=10;
+const pgW=1160,pgH=800;
 const pgWire=(d,v,extra='')=>'<path d="'+d+'" class="pg-wire '+(v===null||!Number.isFinite(v)?'unknown':v?'high':'low')+' '+extra+'"/>';
 const pgText=(x,y,t,cls='',anchor='middle')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="'+anchor+'">'+esc(t)+'</text>';
 const pgPin=(x,y,id,port,value)=>'<circle cx="'+x+'" cy="'+y+'" r="6" class="pg-pin '+(value===null||!Number.isFinite(value)?'unknown':value?'high':'low')+'" data-pg-terminal="'+id+'" data-pg-port="'+port+'" tabindex="0" role="button" aria-label="'+esc(id+' '+port)+'"><title>'+esc(id+' · '+port)+'</title></circle>';
@@ -125,13 +125,14 @@ function pgKSVG(p,trace,selected,slot){
    lines+=wire('M110 '+y+'H190',1)+wire('M210 '+y+'H365',a)+wire('M385 '+y+'H590',ab);
    items+=pgKContact(190,y,r.a,r.na,1,a,'a',i,active&&slot==='a')+pgKContact(365,y,r.b,r.nb,a,ab,'b',i,active&&slot==='b');
   }else{
-   lines+=wire('M110 '+y+'H190M110 '+y+'V'+altY+'H190',1)+wire('M210 '+y+'H590',a)+wire('M210 '+altY+'H590V'+y,b);
+   lines+=wire('M110 '+y+'H190M110 '+y+'V'+altY+'H190',1)+wire('M210 '+y+'H590',a)+wire('M210 '+altY+'H590',b);
    items+=pgKContact(190,y,r.a,r.na,1,a,'a',i,active&&slot==='a')+pgKContact(190,altY,r.b,r.nb,1,b,'b',i,active&&slot==='b');
   }
   if(r.branch){
-   lines+=wire('M110 '+y+'V'+third+'H365',1)+wire('M385 '+third+'H590V'+y,c);
+   lines+=wire('M110 '+y+'V'+third+'H365',1)+wire('M385 '+third+'H590',c);
    items+=pgKContact(365,third,r.c,r.nc,1,c,'c',i,active&&slot==='c');
   }
+  if(!series)lines+=wire('M590 '+altY+'V'+y,t?(b||r.branch&&c?1:0):null);if(r.branch)lines+=wire('M590 '+third+'V'+(series?y:altY),c);
   const block=['TON','CTU'].includes(r.op),left=coilX-(block?48:20),right=coilX+(block?48:20);
   lines+=wire('M590 '+y+'H'+left,en)+wire('M'+right+' '+y+'H815',block?t?.q??null:en);
   items+=pgKOutput(coilX,y,r,t,i,active&&slot==='out');
@@ -205,7 +206,7 @@ function pgFSVG(p,s,n,selected,pending){
 function pgFbd(el){
  let p=pgNormalizePositions(plLoad('fbd'),pgFOpt,pgFLayout),s=plState(),n=[10,4],selected=-1,pending=null,placing=null,mode='select';
  const get=id=>$(el,id),palette=plFops.map(op=>pgPaletteItem(op,op,'<svg viewBox="0 0 70 40" aria-hidden="true"><rect x="15" y="5" width="40" height="30" rx="2"/><path d="M4 13H15M4 27H15M55 20H66"/><text x="35" y="24" text-anchor="middle">'+op+'</text></svg>')).join('')+'<h3>Herramientas</h3>'+pgTool('pgSelect','Seleccionar / mover','↖')+pgTool('pgConnect','Conectar','↳')+pgTool('pgDisconnect','Quitar conexión','×')+pgTool('pgDelete','Eliminar bloque','−');
- el.innerHTML='<section class="panel pg-lab">'+pgProjectHeader('FBD','Editor gráfico de bloques','Arrastra bloques al lienzo, conecta salidas a entradas y modifica los valores para comprobar el resultado.')+pgLayout(palette,pgButton('pgNew','Nuevo')+pgButton('pgArrange','Ordenar')+pgZoom(),pgCanvas())+'</section><section class="panel pg-monitor"><h2>Entradas y supervisión</h2><div id="pgInputs"></div><div class="fieldrow"><label>N0<input id="pgN0" type="number" step="any" value="10"></label><label>N1<input id="pgN1" type="number" step="any" value="4"></label></div><div id="pgResults" class="tablewrap"></div><p class="note">Modelo combinacional de hasta 12 bloques, con conexión a fuentes o bloques anteriores (orden B1, B2…). El destino de un cable retirado vuelve a la constante 0. Las operaciones lógicas interpretan cualquier valor distinto de cero como verdadero; SEL se conserva como selector didáctico de dos entradas (G ? IN : 0), no como la instrucción IEC completa. DIV por cero propaga ERROR.</p></section>';
+ el.innerHTML='<section class="panel pg-lab">'+pgProjectHeader('FBD','Editor gráfico de bloques','Arrastra bloques al lienzo, conecta salidas a entradas y modifica los valores para comprobar el resultado.')+pgLayout(palette,pgButton('pgNew','Nuevo')+pgButton('pgArrange','Ordenar')+pgZoom(),pgCanvas())+'</section><section class="panel pg-monitor"><h2>Entradas y supervisión</h2><div id="pgInputs"></div><div class="fieldrow"><label>N0<input id="pgN0" type="number" step="any" value="10"></label><label>N1<input id="pgN1" type="number" step="any" value="4"></label></div><div id="pgResults" class="tablewrap"></div><p class="note">Modelo combinacional de hasta 12 bloques, con conexión a fuentes o bloques anteriores (orden B1, B2…). El destino de un cable retirado vuelve a la constante 0. El color verde indica señal numérica distinta de cero (o BOOL a 1). Las operaciones lógicas interpretan cualquier valor distinto de cero como verdadero; SEL se conserva como selector didáctico de dos entradas (G ? IN : 0), no como la instrucción IEC completa. DIV por cero propaga ERROR.</p></section>';
  const say=t=>pgStatus(el,t);let status='Selecciona o arrastra un bloque de la paleta. Pulsa una salida y después una entrada para conectarlas.';
  function draw(full=true){const out=pgFSVG(p,s,n,selected,pending);get('pgSVG').innerHTML=out.html;get('pgSVG').dataset.mode=mode;get('pgBadge').textContent=p.length+' bloques';say(status+(out.failed?' · '+out.failed+' cable(s) sin ruta: mueve los bloques para dejar espacio.':''));if(!full)return;
   get('pgDelete').disabled=selected<0||p.length<=1;
@@ -254,7 +255,7 @@ function pgGSVG(p,s,selected,pending){
  p.forEach((r,i)=>{const {x,y}=r,active=s.step===i,id='E'+i,a=!!plRead(s.v,r.a)!==r.not,b=r.alt&&!!plRead(s.v,r.b),main=+(active&&a),alt=+(active&&!a&&b);
   shapes+=pgWire('M'+x+' '+(y-50)+'V'+(y-25),+active)+'<path d="M'+(x-4)+' '+(y-34)+'L'+x+' '+(y-28)+'L'+(x+4)+' '+(y-34)+'" class="pg-symbol"/>'+pgPin(x,y-50,id,'in',+active);
   shapes+='<g class="pg-component '+(selected===i?'selected':'')+'" data-pg-component="'+i+'" tabindex="0" role="button" aria-label="Seleccionar etapa '+i+'"><rect x="'+(x-34)+'" y="'+(y-35)+'" width="199" height="70" rx="6" class="pg-select-box"/><rect x="'+(x-25)+'" y="'+(y-25)+'" width="50" height="50" class="pg-block '+(active?'energized':'')+'"/>'+(i===0?'<rect x="'+(x-20)+'" y="'+(y-20)+'" width="40" height="40" class="pg-initial"/>':'')+pgText(x,y+5,String(i),'pg-stage-number')+pgWire('M'+(x+25)+' '+y+'H'+(x+45),+active)+'<rect x="'+(x+45)+'" y="'+(y-18)+'" width="115" height="36" rx="2" class="pg-block '+(active&&r.action!=='0'?'energized':'')+'"/>'+pgText(x+102,y+5,r.action==='0'?'Sin acción':r.action,'pg-label')+'</g>';
-  if(active)shapes+=pgText(x,y-33,'ACTIVA','pg-active-text');
+  if(active)shapes+=pgText(x-32,y+4,'ACTIVA','pg-active-text','end');
   shapes+=pgWire('M'+x+' '+(y+25)+'V'+(y+35),+active);
   for(const port of r.alt?['main','alt']:['main']){const [px,py]=pgGPin(p,i,port),isAlt=port==='alt',v=isAlt?alt:main,cond=isAlt?r.b:r.a,neg=!isAlt&&r.not;
    shapes+=pgWire('M'+x+' '+(y+35)+'H'+px+'V'+(y+57),+active)+'<path d="M'+(px-17)+' '+(y+57)+'H'+(px+17)+'" class="pg-transition '+(v?'energized':'')+'"/>'+pgWire('M'+px+' '+(y+57)+'V'+py,v);
