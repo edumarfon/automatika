@@ -187,3 +187,43 @@ body{background:var(--bg);color:var(--ink)}
 #num-procedure .note,#num-weights,#num-solution .note{overflow-wrap:anywhere}
 #num-exercise .formula{overflow-wrap:anywhere}
 @media(max-width:620px){.num-entry .btn{padding:7px 8px}#num-bits .bits{gap:2px}#num-bits .bitwrap small:last-child{font-size:8px}#num-bits .bit{padding:5px 0}}
+
+
+/* Revisión 02 · tabla de variables y memoria Siemens S7 */
+.s7-memory{color:#172d3a}
+.s7-memory [hidden]{display:none!important}
+.s7-memory .panel{min-width:0}
+.s7-info,.s7-watch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.s7-info>div,.s7-watch>div{background:#edf5f5;border:1px solid #d5e5e5;border-radius:9px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.s7-info small,.s7-watch small{font-size:11px;color:#516875}
+.s7-watch strong{font-size:15px}
+.s7-form{display:grid;grid-template-columns:minmax(145px,1.2fr) minmax(110px,1fr) minmax(155px,1.3fr) minmax(85px,.65fr) minmax(75px,.55fr);gap:10px;align-items:end}
+.s7-form .field{min-width:0}
+.s7-form input,.s7-form select{min-width:0;width:100%}
+.s7-memory .tablewrap{overflow-x:auto;margin:12px 0}
+.s7-memory table{width:100%;border-collapse:collapse;font-size:13px}
+.s7-memory th,.s7-memory td{padding:9px 8px;vertical-align:middle;border-bottom:1px solid #dde6e8;text-align:left}
+.s7-memory thead th{background:#eff4f5;white-space:nowrap;color:#203e50}
+.s7-table td:last-child{white-space:nowrap}
+.s7-table .btn{font-size:11px;padding:5px 8px}
+.s7-name{border:0;background:transparent;color:#007c72;font-weight:750;cursor:pointer;text-align:left;padding:4px 0}
+.s7-name:hover{text-decoration:underline}
+.s7-table .s7-selected-row td{background:#e5f5f0}
+.s7-warning{display:inline-block;color:#925000;font-weight:650;font-size:12px}
+.s7-grid{min-width:760px}
+.s7-grid td,.s7-grid th{padding:6px 5px}
+.s7-grid th:not(:first-child):not(:nth-last-child(-n+3)),.s7-grid td:nth-child(n+2):nth-child(-n+9){text-align:center}
+.s7-grid .s7-bit{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:33px;width:100%;max-width:50px;height:44px;background:#f8fbfc;border:1px solid #bacbd0;border-radius:6px;color:#203e50;font:700 14px ui-monospace,monospace;cursor:pointer}
+.s7-bit i{width:8px;height:8px;background:#b9c9cc;border-radius:50%;display:block}
+.s7-bit.is-on i{background:#0b9a75;box-shadow:0 0 0 2px #c0ebdc}
+.s7-grid .s7-bit.s7-picked,.s7-legend .s7-picked{background:#d4ede8;border:2px solid #16877e}
+.s7-grid .s7-bit.s7-conflict,.s7-legend .s7-conflict{background:#fff0d6;border:2px solid #d18a24}
+.s7-grid .s7-bit.s7-picked.s7-conflict{background:#fff0d6;box-shadow:inset 0 0 0 2px #16877e}
+.s7-grid .s7-bit.s7-changed,.s7-legend .s7-changed{outline:2px solid #5379ce;outline-offset:1px}
+.s7-legend{display:flex;flex-wrap:wrap;gap:9px 17px;font-size:12px;color:#516875;margin:12px 0}
+.s7-legend span{display:inline-flex;gap:6px;align-items:center}
+.s7-legend i{display:inline-block;width:17px;height:17px;border-radius:4px;background:#fff}
+.s7-memory .s7-watch .mono{font-size:12px;overflow-wrap:anywhere}
+#s7-impact .note{overflow-wrap:anywhere}
+@media(max-width:850px){.s7-form{grid-template-columns:repeat(2,minmax(0,1fr))}.s7-info,.s7-watch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.s7-form{grid-template-columns:minmax(0,1fr)}.s7-info>div,.s7-watch>div{padding:9px}.s7-memory table{font-size:12px}}
