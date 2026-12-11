@@ -1,3 +1,14 @@
+# Automatika v0.12.2 — Revisión 02: memoria Siemens S7
+
+- La ruta `#ssp/ud5/registro` se conserva y ahora abre Memoria y direccionamiento Siemens S7, un laboratorio inspirado en las tablas de variables de TIA Portal.
+- Áreas independientes I, Q, M, DB1 y DB2 de acceso estándar; 256 bytes didácticos por área, vista de ocho bytes consecutivos, direccionamiento absoluto y orden big-endian.
+- Once tipos: BOOL, BYTE, SINT, USINT, WORD, INT, UINT, DWORD, DINT, UDINT y REAL. Alta, edición y eliminación de variables, detección exacta de intersección de bits, seguimiento de escrituras, operaciones lógicas y ocho ejercicios.
+- El mapa de memoria de cuatro bytes existente se conserva como recurso complementario para la interpretación de datos. No simula asignación de DB optimizados, compilación de declaraciones, periferia física ni capacidades específicas de una CPU.
+- Referencias: documentación SIMATIC S7-1200 V20 sobre direccionamiento absoluto y tipos de datos; documentación STEP 7 sobre acceso estándar y optimizado a DB.
+- Pruebas: 27 comprobaciones del modelo y 17 de interacción con DOM simulado superadas. Pendiente revisión visual en navegador real.
+
+---
+
 # Automatika v0.12.1 — Revisión 01: sistemas de numeración
 
 - Conversor simultáneo de cuatro bases, validación de literales IEC y STEP 7 clásico, separadores de dígitos, selección automática/BYTE/WORD/DWORD, bits interactivos, ocho procedimientos y modo práctica con corrección.
