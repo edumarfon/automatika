@@ -114,7 +114,10 @@ function dgGraphicRoutes(model){
  const rect=(x0,y0,x1,y1)=>{for(let y=Math.max(0,Math.ceil(y0/10));y<=Math.min(rows-1,Math.floor(y1/10));y++)for(let x=Math.max(0,Math.ceil(x0/10));x<=Math.min(cols-1,Math.floor(x1/10));x++)blocked[key(x,y)]=1};
  for(const g of model.nodes)rect(g.x-10,g.y-40,g.x+80,g.y+40);
  rect(0,55,90,525);rect(980,275,1059,345);
- const nets=dgGraphicNets(model);
+ const nets=dgGraphicNets(model),reserved=new Set();
+ for(const id of dgGraphicSources) {const p=dgGraphicPin(model,id,'out');reserved.add(key(p[0]/10,p[1]/10))}
+ for(const g of model.nodes)for(const port of g.op==='NOT'?['a','out']:['a','b','out']){const p=dgGraphicPin(model,g.id,port);reserved.add(key(p[0]/10,p[1]/10))}
+ reserved.add(key(97,31));
  for(const net of nets){
   const from=dgGraphicPin(model,net.source,'out'),to=dgGraphicPin(model,net.target,net.port);if(!from||!to)continue;
   const start=key(from[0]/10,from[1]/10),end=key(to[0]/10,to[1]/10);
@@ -125,7 +128,7 @@ function dgGraphicRoutes(model){
   const edgeKey=(a,b)=>a<b?a+':'+b:b+':'+a;
   dist[start]=0;push(start,heuristic(start));
   while(heap.length){const [k,cost]=pop();if(cost>dist[k]+heuristic(k)+1e-8)continue;if(k===end)break;const x=k%cols,y=Math.floor(k/cols);
-   for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0]]){const nx=x+dx,ny=y+dy;if(nx<1||nx>=cols-1||ny<1||ny>=rows-1)continue;const z=key(nx,ny),ek=edgeKey(k,z);if(blocked[z]&&z!==end&&z!==start)continue;const owner=routeEdges.get(ek);if(owner&&owner!==net.source)continue;
+   for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0]]){const nx=x+dx,ny=y+dy;if(nx<1||nx>=cols-1||ny<1||ny>=rows-1)continue;const z=key(nx,ny),ek=edgeKey(k,z);if((blocked[z]||reserved.has(z))&&z!==end&&z!==start)continue;const owner=routeEdges.get(ek);if(owner&&owner!==net.source)continue;
     const turn=prev[k]>=0&&k-prev[k]!==z-k?0.7:0;
     const crossing=used.has(z)&&!used.get(z).has(net.source)?7:0;
     const nd=dist[k]+1+turn+crossing;if(nd<dist[z]){dist[z]=nd;prev[z]=k;push(z,nd+heuristic(z))}
@@ -163,10 +166,11 @@ function dgGraphicSVG(model,selected,pending,preview=null){
  return {html:'<g font-family="system-ui" font-size="12">'+wires+dots+ghost+shapes+'</g>',failed:routes.filter(r=>r.failed).length};
 }
 function dgGateEditor(el){
- let model=dgGraphicExample(),selected=null,pending=null,mode='select',placing=null,drag=null,zoom=100,lastMessage='';
+ let model=dgGraphicExample(),selected=null,pending=null,mode='select',placing=null,drag=null,zoom=75,lastMessage='';
  const $g=id=>$(el,'dgGraph'+id);
- el.innerHTML='<section class="panel dg-graph-lab"><div class="dg-graph-top"><div><h2>Editor gráfico de circuitos lógicos</h2><p class="small">Añade puertas ANSI, arrástralas por la cuadrícula y conecta sus terminales. Las entradas A–D se pueden pulsar en el esquema.</p></div><div class="dg-graph-q" id="dgGraphQ"></div></div><div class="dg-graph-layout"><aside class="dg-graph-palette"><h3>Componentes</h3><div id="dgGraphPalette"></div><h3>Herramientas</h3><button type="button" class="dg-graph-tool" id="dgGraphSelect">Seleccionar / mover</button><button type="button" class="dg-graph-tool" id="dgGraphWire">Conectar terminales</button><button type="button" class="dg-graph-tool" id="dgGraphDisconnect">Quitar conexión</button><button type="button" class="dg-graph-tool" id="dgGraphDelete">Eliminar puerta</button><p class="small">Esc: cancelar · Supr: eliminar puerta seleccionada.</p></aside><div class="dg-graph-main"><div class="dg-graph-toolbar"><div class="btnrow"><button id="dgGraphExample" class="btn secondary">Ejemplo</button><button id="dgGraphClear" class="btn secondary">Nuevo circuito</button><button id="dgGraphArrange" class="btn secondary">Ordenar</button></div><div class="field"><label for="dgGraphZoom">Zoom</label><select id="dgGraphZoom"><option value="75">75 %</option><option value="100" selected>100 %</option><option value="125">125 %</option><option value="150">150 %</option></select></div></div><div class="dg-graph-status" id="dgGraphStatus" role="status"></div><div class="dg-ansi-canvas dg-graph-canvas" id="dgGraphCanvas"><svg id="dgGraphSVG" class="dg-ansi-circuit dg-interactive-svg" viewBox="0 0 1060 620" width="1060" height="620" aria-label="Lienzo editable de circuito lógico"></svg></div><div class="dg-graph-footer"><span><i class="high"></i> 1 lógico</span><span><i class="low"></i> 0 lógico</span><span><i class="unknown"></i> X · sin definir</span><span>Terminales circulares · clic para conectar</span></div></div></div><div id="dgGraphInspector"></div></section><section class="panel"><h2>Tabla de verdad</h2><p class="small">Pulsa el número de una fila para aplicar su combinación al circuito. Q es la salida conectada al indicador de la derecha; X indica un circuito incompleto.</p><div id="dgGraphTable" class="tablewrap"></div></section>';
+ el.innerHTML='<section class="panel dg-graph-lab"><div class="dg-graph-top"><div><h2>Editor gráfico de circuitos lógicos</h2><p class="small">Añade puertas ANSI, arrástralas por la cuadrícula y conecta sus terminales. Las entradas A–D se pueden pulsar en el esquema.</p></div><div class="dg-graph-q" id="dgGraphQ"></div></div><div class="dg-graph-layout"><aside class="dg-graph-palette"><h3>Componentes</h3><div id="dgGraphPalette"></div><h3>Herramientas</h3><button type="button" class="dg-graph-tool" id="dgGraphSelect">Seleccionar / mover</button><button type="button" class="dg-graph-tool" id="dgGraphWire">Conectar terminales</button><button type="button" class="dg-graph-tool" id="dgGraphDisconnect">Quitar conexión</button><button type="button" class="dg-graph-tool" id="dgGraphDelete">Eliminar puerta</button><p class="small">Esc: cancelar · Supr: eliminar puerta seleccionada.</p></aside><div class="dg-graph-main"><div class="dg-graph-toolbar"><div class="btnrow"><button id="dgGraphExample" class="btn secondary">Ejemplo</button><button id="dgGraphClear" class="btn secondary">Nuevo circuito</button><button id="dgGraphArrange" class="btn secondary">Ordenar</button></div><div class="field"><label for="dgGraphZoom">Zoom</label><select id="dgGraphZoom"><option value="50">50 %</option><option value="75" selected>75 %</option><option value="100">100 %</option><option value="125">125 %</option><option value="150">150 %</option></select></div></div><div class="dg-graph-status" id="dgGraphStatus" role="status"></div><div class="dg-ansi-canvas dg-graph-canvas" id="dgGraphCanvas"><svg id="dgGraphSVG" class="dg-ansi-circuit dg-interactive-svg" viewBox="0 0 1060 620" width="1060" height="620" aria-label="Lienzo editable de circuito lógico"></svg></div><div class="dg-graph-footer"><span><i class="high"></i> 1 lógico</span><span><i class="low"></i> 0 lógico</span><span><i class="unknown"></i> X · sin definir</span><span>Terminales circulares · clic para conectar</span></div></div></div><div id="dgGraphInspector"></div></section><section class="panel"><h2>Tabla de verdad</h2><p class="small">Pulsa el número de una fila para aplicar su combinación al circuito. Q es la salida conectada al indicador de la derecha; X indica un circuito incompleto.</p><div id="dgGraphTable" class="tablewrap"></div></section>';
  const svg=$g('SVG');
+ const canvas=$g('Canvas');
  function message(s){lastMessage=s;$g('Status').textContent=s}
  function setMode(m){mode=m;placing=null;pending=null;message(m==='wire'?'Selecciona una salida y después una entrada.':m==='disconnect'?'Pulsa una entrada conectada para retirar su cable.':'Arrastra una puerta para cambiar su posición.');paint()}
  function setPlace(op){if(model.nodes.length>=12){message('Máximo de 12 puertas en el lienzo.');return}placing=op;pending=null;mode='place';message('Pulsa una zona libre del lienzo para colocar '+op+'.');paint()}
@@ -187,6 +191,7 @@ function dgGateEditor(el){
  }
  function coords(e){const matrix=svg.getScreenCTM();if(!matrix)return [0,0];const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const s=p.matrixTransform(matrix.inverse());return [Math.round(s.x/10)*10,Math.round(s.y/10)*10]}
  function terminal(id,port){
+  if(port==='out'&&mode==='disconnect'){message('Pulsa el terminal de entrada del cable que quieres retirar.');return}
   if(port==='out'){pending=id;mode='wire';placing=null;message('Salida '+id+' seleccionada. Pulsa una entrada de destino.');paint();return}
   if(mode==='disconnect'){if(id==='Q')model.output=null;else{const g=model.nodes.find(n=>n.id===id);if(g)g[port]=null}message('Conexión retirada.');paint();return}
   if(!pending){message('Selecciona primero una salida.');return}
@@ -210,10 +215,11 @@ function dgGateEditor(el){
  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(activate(e.target)){e.preventDefault();return}const g=e.target.closest('[data-component]');if(g){selected=g.dataset.component;paint();e.preventDefault()}}});
  el.addEventListener('keydown',e=>{if(e.key==='Escape'){setMode('select');e.preventDefault()}if(e.key==='Delete'&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){remove();e.preventDefault()}});
  $g('Palette').innerHTML=glNames.map(op=>'<button type="button" data-graph-op="'+op+'" class="dg-palette-item" aria-pressed="false"><svg viewBox="-12 -36 98 72" aria-hidden="true">'+dgAnsiShape(op,0,0,0)+'</svg><span>'+op+'</span></button>').join('');
- $g('Palette').querySelectorAll('[data-graph-op]').forEach(b=>b.onclick=()=>setPlace(b.dataset.graphOp));
+ $g('Palette').querySelectorAll('[data-graph-op]').forEach(b=>{b.onclick=()=>setPlace(b.dataset.graphOp);b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.graphOp);e.dataTransfer.effectAllowed='copy'}});
+ svg.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});svg.addEventListener('drop',e=>{e.preventDefault();const op=e.dataTransfer.getData('text/plain'),[x,y]=coords(e);if(!glNames.includes(op))return;if(model.nodes.length>=12){message('Máximo de 12 puertas.');return}if(!dgGraphicPlace(model,x,y)){message('Elige una posición libre.');return}const g={id:'G'+model.next++,op,x,y,a:null,b:null};model.nodes.push(g);selected=g.id;setMode('select')});
  $g('Select').onclick=()=>setMode('select');$g('Wire').onclick=()=>setMode('wire');$g('Disconnect').onclick=()=>setMode('disconnect');$g('Delete').onclick=remove;
  $g('Example').onclick=()=>{model=dgGraphicExample();selected=null;setMode('select')};$g('Clear').onclick=()=>{model={inputs:{A:0,B:0,C:0,D:0,'0':0,'1':1},nodes:[],output:null,next:1};selected=null;setMode('select')};$g('Arrange').onclick=()=>{dgGraphicAuto(model);paint()};
- $g('Zoom').value='100';$g('Zoom').onchange=()=>{zoom=+$g('Zoom').value;paint(null,false)};
+ $g('Zoom').value='75';$g('Zoom').onchange=()=>{zoom=+$g('Zoom').value;paint(null,false)};
  setMode('select');
 }
 
