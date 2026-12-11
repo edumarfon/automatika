@@ -1,5 +1,7 @@
 # Automatika v0.13.8 — Circuitos combinacionales
 
+**Documentación del proyecto:** [Hoja de ruta](ROADMAP.md) · [Historial de cambios](CHANGELOG.md) · [Validación e incidencias](VALIDATION.md) · [Normas de desarrollo](AGENTS.md).
+
 - Cinco apartados con controles binarios, habilitación, diagramas funcionales, equivalencias ANSI por salida, expresiones con barras, tablas y ejercicios.
 - Seis integrados con distribución DIP-16 y niveles físicos interactivos: 74HC151, 74HC153, 74HC138, 74HC148, CD4511B y 74LS47. Referencias de TI enlazadas en cada modelo. El 74LS47 representa RBO separadamente y no simula cascadas eléctricas.
 - 25923 comprobaciones automáticas del modelo, expresiones y generación básica de encapsulados superadas. Pendiente comprobar disposición y controles en navegador real. Los esquemas son funcionales; no simulan corrientes, alimentación ni retardos. Se conserva el catálogo de 38 recursos y las demás herramientas.
