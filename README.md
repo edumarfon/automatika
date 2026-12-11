@@ -1,3 +1,13 @@
+# Automatika v0.13.4 — Editores gráficos PLC
+
+- KOP: redes gráficas seleccionables, paleta de contactos e instrucciones y edición mediante inspector; ejecución por ciclos y continua.
+- FBD: bloques arrastrables, conexiones por terminales entre bloques anteriores y entradas, evaluación combinacional.
+- GRAFCET: etapas arrastrables, transiciones principales y alternativas, etapa activa y acciones.
+- Conserva el esquema JSON anterior y la persistencia de programas; las coordenadas visuales no se guardan todavía. Iniciación y cinta transportadora conservan sus editores previos.
+- Primera adaptación gráfica: KOP conserva dos contactos y una rama opcional por red; FBD no admite realimentación; GRAFCET conserva una etapa activa única. Seis comprobaciones de generación y validación de proyectos superadas. Pendiente probar gestos y disposición en navegador real.
+
+---
+
 # Automatika v0.13.3 — Editor gráfico de circuitos lógicos
 
 - Lienzo SVG con cuadrícula, paleta de siete puertas ANSI, arrastre de puertas desde la paleta o colocación mediante clic, selección y movimiento con ajuste a cuadrícula y prevención de solapamientos.
