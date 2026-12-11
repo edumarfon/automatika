@@ -285,3 +285,30 @@ body{background:var(--bg);color:var(--ink)}
 .ari-neg .ari-neg{padding-top:.12em}
 #ksolution .formula,#dgLawOut .formula,#dgBoolOut .formula,#dgOut .formula{line-height:2;overflow-wrap:anywhere}
 #kgroups button .ari-neg{margin:0}
+
+/* v0.13.2 — símbolos ANSI del editor combinacional */
+.dg-circuit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 8px}
+.dg-circuit-heading h3{margin:0 0 4px}
+.dg-circuit-heading p{margin:0}
+.dg-circuit-legend{display:flex;gap:14px;align-items:center;font-size:12px;font-weight:650}
+.dg-circuit-legend span{display:inline-flex;align-items:center;gap:5px}
+.dg-circuit-legend i{width:24px;height:3px;border-radius:3px}
+.dg-circuit-legend i.high{background:#008574}
+.dg-circuit-legend i.low{background:#91a1ac}
+.dg-ansi-canvas{--dg-paper:#f9fbfc;--dg-ink:#173c50;--dg-high:#008574;--dg-low:#91a1ac;--dg-gate:#edf5f5;--dg-grid:#e6edef;background-color:var(--dg-paper);background-image:radial-gradient(var(--dg-grid) .85px,transparent .85px);background-size:16px 16px;overflow:auto;padding:8px;border:1px solid #dce5e8;border-radius:9px}
+.dg-ansi-canvas .dg-ansi-circuit{display:block;width:100%;height:auto;max-height:none;max-width:none;fill:var(--dg-ink)}
+.dg-ansi-circuit .dg-gate-body{fill:var(--dg-gate);stroke:var(--dg-ink);stroke-width:2.1;stroke-linejoin:round}
+.dg-ansi-circuit .dg-gate-curve{fill:none;stroke:var(--dg-ink);stroke-width:2.1}
+.dg-ansi-circuit .dg-wire{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dg-ansi-circuit .dg-wire.high{stroke:var(--dg-high)}
+.dg-ansi-circuit .dg-wire.low{stroke:var(--dg-low)}
+.dg-ansi-circuit .dg-wire-halo{fill:none;stroke:var(--dg-paper);stroke-width:6;stroke-linejoin:round}
+.dg-ansi-circuit .dg-pin.high{fill:var(--dg-high)}
+.dg-ansi-circuit .dg-pin.low{fill:var(--dg-low)}
+.dg-ansi-circuit .dg-state.high{fill:var(--dg-high);font-weight:750}
+.dg-ansi-circuit .dg-state.low{fill:var(--dg-ink);opacity:.75}
+.dg-ansi-circuit .dg-symbol-label,.dg-ansi-circuit .dg-input-label,.dg-ansi-circuit .dg-output-label{font-weight:700}
+.dg-ansi-circuit .dg-input-tag,.dg-ansi-circuit .dg-output-tag{fill:var(--dg-gate);stroke:var(--dg-low);stroke-width:1.2}
+.dg-ansi-circuit .dg-output-tag.high{stroke:var(--dg-high);stroke-width:2}
+:root[data-theme=dark] .dg-ansi-canvas{--dg-paper:#192b37;--dg-ink:#dcebf0;--dg-high:#65d5bf;--dg-low:#8297a4;--dg-gate:#263d49;--dg-grid:#2c414e;border-color:#3b5361}
+@media(max-width:620px){.dg-ansi-canvas{padding:5px}.dg-circuit-heading{margin-top:14px}}
