@@ -172,3 +172,18 @@ body{background:var(--bg);color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){.modulecard.portal-module{transition:none}.modulecard.portal-module:hover{transform:none}}
 @media print{.feedback-link,.home-suggestions{display:none!important}.portal-hero.editorial-hero{box-shadow:none}}
+
+
+/* Revisión 01: conversor de numeración. Alcance limitado a esta herramienta. */
+#num-calculator[hidden],#num-exercise[hidden]{display:none!important}
+.num-inputs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.num-entry{display:flex;gap:7px;align-items:center;min-width:0}
+.num-entry input{flex:1;min-width:0;width:100%;font-size:clamp(12px,1.3vw,16px)}
+.num-entry .btn{flex-shrink:0;padding:8px 10px;font-size:12px}
+#num-bits .bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:12px}
+#num-bits .bitwrap{min-width:0}
+#num-bits .bit{width:100%;min-width:0;max-width:48px}
+#num-bits .bitwrap small:last-child{font-size:9px;overflow-wrap:anywhere;line-height:1.15}
+#num-procedure .note,#num-weights,#num-solution .note{overflow-wrap:anywhere}
+#num-exercise .formula{overflow-wrap:anywhere}
+@media(max-width:620px){.num-entry .btn{padding:7px 8px}#num-bits .bits{gap:2px}#num-bits .bitwrap small:last-child{font-size:8px}#num-bits .bit{padding:5px 0}}
