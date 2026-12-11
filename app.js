@@ -90,11 +90,11 @@ catalog[0].units.push(U('ssp','digital','A4','Laboratorio de electrónica digita
  ['boole','Álgebra de Boole','Leyes guiadas y minimización de expresiones propias de hasta cuatro variables.','Fundamentos y referencia','B',dgBoole],
  ['demorgan','Leyes de De Morgan','Compara ambas expresiones mediante puertas y tablas de verdad.','Fundamentos y referencia','¬',dgDeMorgan],
  ['puertas','Editor de puertas lógicas','Conecta hasta ocho puertas, visualiza señales y genera tablas de verdad.','Circuitos combinacionales','&',dgGateEditor],
- ['mux','Multiplexores','Selecciona un canal de entrada con dos, cuatro u ocho canales.','Circuitos combinacionales','MUX',dgMux],
- ['demux','Demultiplexores','Distribuye una señal a una salida seleccionada.','Circuitos combinacionales','DMX',dgDemux],
- ['codificador','Codificadores','Compara la codificación 8 a 3 con y sin prioridad.','Circuitos combinacionales','ENC',dgEncoder],
- ['decodificador','Decodificadores','Explora salidas one-hot, habilitación y diferentes anchuras.','Circuitos combinacionales','DEC',dgDecoder],
- ['display','Display de siete segmentos','Visualiza BCD, segmentos y niveles activos de ánodo y cátodo común.','Circuitos combinacionales','7',dgDisplay],
+ ['mux','Multiplexores','Selecciona un canal de entrada con dos, cuatro u ocho canales.','Circuitos combinacionales','MUX',cbMux],
+ ['demux','Demultiplexores','Distribuye una señal a una salida seleccionada.','Circuitos combinacionales','DMX',cbDemux],
+ ['codificador','Codificadores','Compara la codificación 8 a 3 con y sin prioridad.','Circuitos combinacionales','ENC',cbEncoder],
+ ['decodificador','Decodificadores','Explora salidas one-hot, habilitación y diferentes anchuras.','Circuitos combinacionales','DEC',cbDecoder],
+ ['display','Display de siete segmentos','Visualiza BCD, segmentos y niveles activos de ánodo y cátodo común.','Circuitos combinacionales','7',cbDisplay],
  ['sumadores','Sumadores y restadores','Calcula sumas y restas binarias con acarreo o préstamo por bit.','Circuitos combinacionales','Σ',dgAdder],
  ['comparadores','Comparadores digitales','Compara palabras binarias con o sin signo.','Circuitos combinacionales','≷',dgCompare],
  ['biestables','Biestables RS, JK, D y T','Simula almacenamiento por flanco y cronogramas de señales.','Circuitos secuenciales','FF',dgFlip],
@@ -310,7 +310,7 @@ function home(){
  <section class="portal-section">${sectionHeading('','Laboratorio de PLC','Edita programas y experimenta con la automatización.',link('ssp/laboratorio-plc','Ver laboratorio →','textlink'))}<div class="resourcegrid">${selected(plc).map(e=>tile(e.t,e.s)).join('')}</div></section>
  <section class="portal-section">${sectionHeading('','Herramientas a tu medida','Elige el tipo de recurso que necesitas.')}<div class="kindgrid">${Object.entries(kinds).map(([id,[label,desc,icon]])=>`<a class="kindcard" href="#${id}"><span class="kindicon">${ico(icon)}</span><div><h3>${label}</h3><p>${desc}</p><small>${entries.filter(e=>kindOf(e.t)===id).length} recursos</small></div>${ico('arrow')}</a>`).join('')}</div></section>
  ${recent.length?`<section class="portal-section">${sectionHeading('','Vistos recientemente','Retoma una herramienta que hayas utilizado.',link('favoritos','Mis favoritos →','textlink'))}<div class="resourcegrid">${selected(recent.slice(0,4)).map(e=>tile(e.t,e.s)).join('')}</div></section>`:''}
- <section class="portal-section home-about"><div><p class="eyebrow">UN PROYECTO EDUCATIVO</p><h2>De la teoría a la práctica.</h2><p>Automatika es una iniciativa de Eduardo Márquez Font, profesor de FP e ingeniero electrónico industrial. Las herramientas son modelos didácticos en fase de revisión.</p>${link('acerca','Conoce el proyecto →','textlink')}</div><div class="about-version"><span>Versión actual</span><strong>v0.13.7</strong><a href="https://github.com/edumarfon/automatika/commits/main/" target="_blank" rel="noopener noreferrer">Historial de actualizaciones ↗</a></div></section>`;
+ <section class="portal-section home-about"><div><p class="eyebrow">UN PROYECTO EDUCATIVO</p><h2>De la teoría a la práctica.</h2><p>Automatika es una iniciativa de Eduardo Márquez Font, profesor de FP e ingeniero electrónico industrial. Las herramientas son modelos didácticos en fase de revisión.</p>${link('acerca','Conoce el proyecto →','textlink')}</div><div class="about-version"><span>Versión actual</span><strong>v0.13.8</strong><a href="https://github.com/edumarfon/automatika/commits/main/" target="_blank" rel="noopener noreferrer">Historial de actualizaciones ↗</a></div></section>`;
  const input=document.querySelector('#homequery'),suggestions=document.querySelector('#home-suggestions');
  input.oninput=()=>{
   const words=normalizeText(input.value.trim()).split(/\s+/).filter(Boolean);
