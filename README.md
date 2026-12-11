@@ -1,3 +1,12 @@
+# Automatika v0.13.1 — Notación algebraica
+
+- Barras superiores para las negaciones individuales, agrupadas y dobles en Karnaugh, Álgebra de Boole y De Morgan. Se aplica también a los términos de las agrupaciones y a la tabla de resultados de Karnaugh.
+- El botón de copia de Karnaugh conserva una expresión de texto compatible con el analizador (`NOT B · NOT D`).
+- Corregida la dependencia del antiguo motor de puertas en De Morgan y el editor de circuitos; se reutiliza el motor lógico de la revisión 03.
+- 15 comprobaciones de formato, cálculo y renderizado con DOM simulado superadas. Pendiente comprobar la apariencia de las barras y diagramas en navegador real.
+
+---
+
 # Automatika v0.13 — Laboratorios especializados
 
 El catálogo visible pasa de 85 herramientas a 38 laboratorios y recursos principales (SSP: 17; Potencia: 13; SENH: 4; Documentación: 4). La estructura interna contiene 86 apartados accesibles, incluyendo tres accesos al mismo gestor de proyectos. El mapa de memoria antiguo queda sustituido por el laboratorio Siemens S7; los otros 84 módulos de trabajo permanecen disponibles.
