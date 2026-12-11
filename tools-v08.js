@@ -59,7 +59,170 @@ function dgAnsiCircuit(nodes,values){
  return '<svg class="dg-ansi-circuit" viewBox="0 0 '+width+' '+height+'" style="min-width:'+Math.min(width,1400)+'px" role="img" aria-label="Circuito combinacional con símbolos ANSI y salida '+q+'"><g font-family="system-ui" font-size="12">'+buses+branches+dots+symbols+'</g></svg>';
 }
 
-function dgGateEditor(el){let inputs=[1,0,1,0],nodes=[{op:'AND',a:'A',b:'B'},{op:'NOT',a:'C',b:'A'},{op:'OR',a:'G1',b:'G2'}];dgStatic(el,'Editor de circuito combinacional',`<p>Selecciona el origen de cada entrada. Las puertas se ordenan de izquierda a derecha y solo admiten señales anteriores, para evitar bucles combinacionales.</p><div id="dgInputs"></div><div class="btnrow"><button id="dgAdd" class="btn">Añadir puerta</button><button id="dgRemove" class="btn secondary">Quitar última</button><button id="dgReset" class="btn secondary">Ejemplo</button></div><div id="dgNodes"></div><div class="dg-circuit-heading"><div><h3>Esquema lógico ANSI</h3><p class="small">Las conexiones verdes representan un 1 lógico. Los puntos indican derivaciones; un cruce sin punto no conecta señales.</p></div><div class="dg-circuit-legend"><span><i class="high"></i> 1</span><span><i class="low"></i> 0</span></div></div><div id="dgDiagram" class="dg-canvas dg-ansi-canvas"></div><div id="dgGateTable"></div>`);const names=[...'ABCD'];function draw(){const values=dgGateEval(nodes,Object.fromEntries(names.map((s,i)=>[s,inputs[i]])));$(el,'dgInputs').innerHTML=dgSwitches(names,inputs);$(el,'dgInputs').querySelectorAll('button').forEach(b=>b.onclick=()=>{inputs[+b.dataset.dgBit]^=1;draw()});$(el,'dgNodes').innerHTML=nodes.map((g,i)=>{const src=[...names,'0','1',...dgRange(i).map(j=>'G'+(j+1))].map(s=>[s,s]);return `<div class="dg-node"><strong>G${i+1}</strong>${dgSelect('dgop'+i,'Puerta',glNames.map(s=>[s,s]),g.op)}${dgSelect('dga'+i,'Entrada 1',src,g.a)}${g.op==='NOT'?'':dgSelect('dgb'+i,'Entrada 2',src,g.b)}${dgLamp(values['G'+(i+1)],'Q')}</div>`}).join('');nodes.forEach((g,i)=>['op','a','b'].forEach(k=>{const control=$(el,'dg'+k+i);if(control)control.onchange=()=>{g[k]=control.value;draw()}}));$(el,'dgDiagram').innerHTML=dgAnsiCircuit(nodes,values);$(el,'dgGateTable').innerHTML='<h3>Tabla de verdad · salida de la última puerta</h3>'+tableHTML([...names,'Q'],dgRange(16).map(i=>{const bits=dgBits(i,4),v=dgGateEval(nodes,Object.fromEntries(names.map((s,j)=>[s,bits[j]])));return [...bits,v['G'+nodes.length]]}));$(el,'dgAdd').disabled=nodes.length>=8;$(el,'dgRemove').disabled=nodes.length<=1}$(el,'dgAdd').onclick=()=>{if(nodes.length<8){nodes.push({op:'AND',a:'G'+nodes.length,b:'A'});draw()}};$(el,'dgRemove').onclick=()=>{if(nodes.length>1){nodes.pop();draw()}};$(el,'dgReset').onclick=()=>{nodes=[{op:'AND',a:'A',b:'B'},{op:'NOT',a:'C',b:'A'},{op:'OR',a:'G1',b:'G2'}];inputs=[1,0,1,0];draw()};draw()}
+
+/* Interactive combinational canvas, with independent component positions and netlist. */
+const dgGraphicSources=['A','B','C','D','0','1'];
+function dgGraphicExample(){
+ return {inputs:{A:1,B:0,C:1,D:0,'0':0,'1':1},nodes:[{id:'G1',op:'AND',x:360,y:140,a:'A',b:'B'},{id:'G2',op:'NOT',x:360,y:300,a:'C',b:null},{id:'G3',op:'OR',x:620,y:220,a:'G1',b:'G2'}],output:'G3',next:4};
+}
+function dgGraphicValues(model,input=model.inputs){
+ const result={...input,'0':0,'1':1},byId=new Map(model.nodes.map(g=>[g.id,g])),visiting=new Set();
+ function read(id){if(id===null||id===undefined)return null;if(Object.hasOwn(result,id))return result[id];const g=byId.get(id);if(!g||visiting.has(id))return null;
+  visiting.add(id);const a=read(g.a),b=g.op==='NOT'?0:read(g.b);visiting.delete(id);return result[id]=a===null||b===null?null:dgEval(g.op,a,b)}
+ model.nodes.forEach(g=>read(g.id));return {values:result,q:read(model.output)};
+}
+function dgGraphicConnect(model,source,target,port){
+ if(!dgGraphicSources.includes(source)&&!model.nodes.some(g=>g.id===source))return false;
+ if(target==='Q'){model.output=source;return true}
+ const node=model.nodes.find(g=>g.id===target);if(!node||!['a','b'].includes(port)||(node.op==='NOT'&&port==='b'))return false;
+ const seen=new Set();function depends(id){if(id===target)return true;if(seen.has(id))return false;seen.add(id);const g=model.nodes.find(x=>x.id===id);return !!g&&(depends(g.a)||(g.op!=='NOT'&&depends(g.b)))}
+ if(depends(source))return false;node[port]=source;return true;
+}
+function dgGraphicDelete(model,id){
+ model.nodes=model.nodes.filter(g=>g.id!==id);for(const g of model.nodes){if(g.a===id)g.a=null;if(g.b===id)g.b=null}if(model.output===id)model.output=null;
+}
+const dgGraphicW=1060,dgGraphicH=620,dgGraphicStep=10;
+const dgGraphicSourceY={A:100,B:180,C:260,D:340,'0':440,'1':500};
+function dgGraphicPlace(model,x,y,ignore=null){
+ return x>=200&&x<=860&&y>=70&&y<=550&&!model.nodes.some(g=>g.id!==ignore&&Math.abs(g.x-x)<150&&Math.abs(g.y-y)<100);
+}
+function dgGraphicAuto(model){
+ const depths=new Map();function depth(g){if(depths.has(g.id))return depths.get(g.id);const parents=[g.a,...(g.op==='NOT'?[]:[g.b])].map(id=>model.nodes.find(x=>x.id===id)).filter(Boolean);const d=1+Math.max(0,...parents.map(depth));depths.set(g.id,d);return d}
+ const slots=[];for(let x=250;x<=850;x+=150)for(let y=90;y<=530;y+=110)slots.push({x,y});
+ const placed=[];for(const g of [...model.nodes].sort((a,b)=>depth(a)-depth(b))){
+  const wanted=Math.min(850,250+(depth(g)-1)*150);
+  const candidates=slots.filter(p=>!placed.some(q=>q.x===p.x&&q.y===p.y)).sort((a,b)=>Math.abs(a.x-wanted)*2+Math.abs(a.y-310)-Math.abs(b.x-wanted)*2-Math.abs(b.y-310));
+  const p=candidates[0];if(p){g.x=p.x;g.y=p.y;placed.push(p)}
+ }
+}
+function dgGraphicNets(model){
+ const nets=[];for(const g of model.nodes){if(g.a)nets.push({source:g.a,target:g.id,port:'a'});if(g.op!=='NOT'&&g.b)nets.push({source:g.b,target:g.id,port:'b'})}
+ if(model.output)nets.push({source:model.output,target:'Q',port:'q'});return nets;
+}
+function dgGraphicPin(model,id,port){
+ if(Object.hasOwn(dgGraphicSourceY,id))return [100,dgGraphicSourceY[id]];
+ if(id==='Q')return [970,310];
+ const g=model.nodes.find(n=>n.id===id);if(!g)return null;
+ if(port==='out')return [g.x+90,g.y];
+ return [g.x-20,g.y+(g.op==='NOT'?0:port==='a'?-20:20)];
+}
+// Route each connection on a 10 px grid, avoiding the bounding boxes of all components.
+// Each signal may reuse its own occupied tracks. Different nets never share a segment.
+function dgGraphicRoutes(model){
+ const cols=dgGraphicW/10+1,rows=dgGraphicH/10+1,count=cols*rows,blocked=new Uint8Array(count),used=new Map(),routeEdges=new Map(),routes=[];
+ const key=(x,y)=>y*cols+x;
+ const rect=(x0,y0,x1,y1)=>{for(let y=Math.max(0,Math.ceil(y0/10));y<=Math.min(rows-1,Math.floor(y1/10));y++)for(let x=Math.max(0,Math.ceil(x0/10));x<=Math.min(cols-1,Math.floor(x1/10));x++)blocked[key(x,y)]=1};
+ for(const g of model.nodes)rect(g.x-10,g.y-40,g.x+80,g.y+40);
+ rect(0,55,90,525);rect(980,275,1059,345);
+ const nets=dgGraphicNets(model),reserved=new Set();
+ for(const id of dgGraphicSources) {const p=dgGraphicPin(model,id,'out');reserved.add(key(p[0]/10,p[1]/10))}
+ for(const g of model.nodes)for(const port of g.op==='NOT'?['a','out']:['a','b','out']){const p=dgGraphicPin(model,g.id,port);reserved.add(key(p[0]/10,p[1]/10))}
+ reserved.add(key(97,31));
+ for(const net of nets){
+  const from=dgGraphicPin(model,net.source,'out'),to=dgGraphicPin(model,net.target,net.port);if(!from||!to)continue;
+  const start=key(from[0]/10,from[1]/10),end=key(to[0]/10,to[1]/10);
+  const prev=new Int32Array(count).fill(-1),dist=new Float64Array(count).fill(Infinity),heap=[];
+  function push(v,c){let i=heap.length;heap.push([v,c]);while(i){const p=(i-1)>>1;if(heap[p][1]<=c)break;heap[i]=heap[p];i=p}heap[i]=[v,c]}
+  function pop(){const a=heap[0],z=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let k=i*2+1;if(k+1<heap.length&&heap[k+1][1]<heap[k][1])k++;if(heap[k][1]>=z[1])break;heap[i]=heap[k];i=k}heap[i]=z}return a}
+  const heuristic=k=>Math.abs(k%cols-end%cols)+Math.abs(Math.floor(k/cols)-Math.floor(end/cols));
+  const edgeKey=(a,b)=>a<b?a+':'+b:b+':'+a;
+  dist[start]=0;push(start,heuristic(start));
+  while(heap.length){const [k,cost]=pop();if(cost>dist[k]+heuristic(k)+1e-8)continue;if(k===end)break;const x=k%cols,y=Math.floor(k/cols);
+   for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0]]){const nx=x+dx,ny=y+dy;if(nx<1||nx>=cols-1||ny<1||ny>=rows-1)continue;const z=key(nx,ny),ek=edgeKey(k,z);if((blocked[z]||reserved.has(z))&&z!==end&&z!==start)continue;const owner=routeEdges.get(ek);if(owner&&owner!==net.source)continue;
+    const turn=prev[k]>=0&&k-prev[k]!==z-k?0.7:0;
+    const crossing=used.has(z)&&!used.get(z).has(net.source)?7:0;
+    const nd=dist[k]+1+turn+crossing;if(nd<dist[z]){dist[z]=nd;prev[z]=k;push(z,nd+heuristic(z))}
+   }
+  }
+  if(start!==end&&prev[end]===-1){routes.push({...net,points:[],failed:true});continue}
+  const cells=[];for(let k=end;k!==-1;k=prev[k]){cells.push(k);if(k===start)break}cells.reverse();
+  cells.forEach((k,i)=>{if(!used.has(k))used.set(k,new Set());used.get(k).add(net.source);if(i)routeEdges.set(edgeKey(cells[i-1],k),net.source)});
+  const points=cells.map(k=>[k%cols*10,Math.floor(k/cols)*10]);
+  routes.push({...net,points,failed:false});
+ }
+ return routes;
+}
+function dgGraphicSVG(model,selected,pending,preview=null){
+ const {values,q}=dgGraphicValues(model),cls=v=>v===null||v===undefined?'unknown':v?'high':'low',state=v=>v===null||v===undefined?'X':String(v),wire=(d,v,extra='')=>'<path d="'+d+'" class="dg-wire '+cls(v)+'" '+extra+'/>';
+ const routes=dgGraphicRoutes(model),degree=new Map(),edgeSeen=new Set();let wires='',dots='',shapes='';
+ for(const r of routes){if(r.failed)continue;const p=r.points;if(!p.length)continue;
+  const path=p.reduce((s,[x,y],i)=>{if(i===0)return 'M'+x+' '+y;if(i<p.length-1){const before=p[i-1],after=p[i+1];if((before[0]===x&&after[0]===x)||(before[1]===y&&after[1]===y))return s}return s+'L'+x+' '+y},'');
+  wires+='<path d="'+path+'" class="dg-wire-halo"/>'+wire(path,values[r.source]);
+  for(let i=1;i<p.length;i++){const a=p[i-1].join(','),b=p[i].join(','),ek=r.source+'|'+[a,b].sort().join('|');if(edgeSeen.has(ek))continue;edgeSeen.add(ek);for(const z of [a,b]){const k=r.source+'|'+z;degree.set(k,(degree.get(k)||0)+1)}}
+ }
+ for(const [k,d] of degree){if(d<3)continue;const [source,xy]=k.split('|'),[x,y]=xy.split(',');dots+='<circle cx="'+x+'" cy="'+y+'" r="3.6" class="dg-pin '+cls(values[source])+'"/>'}
+ const terminal=(x,y,id,port,v,connected)=>'<circle cx="'+x+'" cy="'+y+'" r="6" tabindex="0" role="button" aria-label="'+id+' '+(port==='out'?'salida':'entrada '+port)+'" data-terminal="'+id+'" data-port="'+port+'" class="dg-terminal '+cls(v)+(pending===id&&port==='out'?' pending':'')+(connected?' connected':'')+'"><title>'+id+' · '+(port==='out'?'Conectar salida':'Conectar entrada')+'</title></circle>';
+ for(const id of dgGraphicSources){const y=dgGraphicSourceY[id],v=values[id],constant=/^[01]$/.test(id);shapes+='<g '+(constant?'':'data-input="'+id+'" tabindex="0" role="button" aria-label="Cambiar entrada '+id+'"')+' class="dg-input-component"><rect x="28" y="'+(y-19)+'" width="56" height="38" rx="6" class="dg-input-tag"/><text x="15" y="'+(y+5)+'" text-anchor="middle" class="dg-input-label">'+(constant?'':' '+id)+'</text><text x="56" y="'+(y+6)+'" text-anchor="middle" font-size="21" class="dg-state '+cls(v)+'">'+v+'</text></g>'+wire('M84 '+y+'H100',v)+terminal(100,y,id,'out',v,true)}
+ for(const g of model.nodes){const x=g.x,y=g.y,v=values[g.id],base={NAND:'AND',NOR:'OR',XNOR:'XOR'}[g.op]||g.op,neg=['NOT','NAND','NOR','XNOR'].includes(g.op),out=x+(neg?78:66);
+  const label='<text x="'+(x+33)+'" y="'+(y-37)+'" class="dg-symbol-label" text-anchor="middle">'+g.id+' · '+g.op+'</text>';
+  shapes+='<g data-component="'+g.id+'" tabindex="0" role="button" aria-label="Seleccionar '+g.id+' '+g.op+'" class="dg-movable'+(selected===g.id?' selected':'')+'"><rect x="'+(x-12)+'" y="'+(y-49)+'" width="94" height="98" rx="8" class="dg-selection-box"/>'+label+dgAnsiShape(g.op,x,y,v)+'</g>';
+  for(const port of g.op==='NOT'?['a']:['a','b']){const [px,py]=dgGraphicPin(model,g.id,port),pin=base==='OR'?x+7:base==='XOR'?x-2:x;const input=g[port]?values[g[port]]:null;shapes+=wire('M'+px+' '+py+'H'+pin,input)+terminal(px,py,g.id,port,input,!!g[port])}
+  shapes+=wire('M'+out+' '+y+'H'+(x+90),v)+terminal(x+90,y,g.id,'out',v,true);
+  // One label above, value inside the output indicator — no second text row below the gate.
+  shapes+='<text x="'+(x+33)+'" y="'+(y+5)+'" text-anchor="middle" class="dg-gate-value '+cls(v)+'">'+state(v)+'</text>';
+ }
+ shapes+=terminal(970,310,'Q','q',q,!!model.output)+wire('M970 310H980',q)+'<rect x="980" y="286" width="62" height="48" rx="8" class="dg-output-tag '+cls(q)+'"/><text x="1011" y="280" text-anchor="middle" class="dg-symbol-label">Q</text><text x="1011" y="317" text-anchor="middle" class="dg-output-label" font-size="22">'+state(q)+'</text>';
+ let ghost='';if(preview&&pending){const p=dgGraphicPin(model,pending,'out');if(p)ghost='<path d="M'+p[0]+' '+p[1]+'H'+preview[0]+'V'+preview[1]+'" class="dg-preview-wire"/>'}
+ return {html:'<g font-family="system-ui" font-size="12">'+wires+dots+ghost+shapes+'</g>',failed:routes.filter(r=>r.failed).length};
+}
+function dgGateEditor(el){
+ let model=dgGraphicExample(),selected=null,pending=null,mode='select',placing=null,drag=null,zoom=75,lastMessage='';
+ const $g=id=>$(el,'dgGraph'+id);
+ el.innerHTML='<section class="panel dg-graph-lab"><div class="dg-graph-top"><div><h2>Editor gráfico de circuitos lógicos</h2><p class="small">Añade puertas ANSI, arrástralas por la cuadrícula y conecta sus terminales. Las entradas A–D se pueden pulsar en el esquema.</p></div><div class="dg-graph-q" id="dgGraphQ"></div></div><div class="dg-graph-layout"><aside class="dg-graph-palette"><h3>Componentes</h3><div id="dgGraphPalette"></div><h3>Herramientas</h3><button type="button" class="dg-graph-tool" id="dgGraphSelect">Seleccionar / mover</button><button type="button" class="dg-graph-tool" id="dgGraphWire">Conectar terminales</button><button type="button" class="dg-graph-tool" id="dgGraphDisconnect">Quitar conexión</button><button type="button" class="dg-graph-tool" id="dgGraphDelete">Eliminar puerta</button><p class="small">Esc: cancelar · Supr: eliminar puerta seleccionada.</p></aside><div class="dg-graph-main"><div class="dg-graph-toolbar"><div class="btnrow"><button id="dgGraphExample" class="btn secondary">Ejemplo</button><button id="dgGraphClear" class="btn secondary">Nuevo circuito</button><button id="dgGraphArrange" class="btn secondary">Ordenar</button></div><div class="field"><label for="dgGraphZoom">Zoom</label><select id="dgGraphZoom"><option value="50">50 %</option><option value="75" selected>75 %</option><option value="100">100 %</option><option value="125">125 %</option><option value="150">150 %</option></select></div></div><div class="dg-graph-status" id="dgGraphStatus" role="status"></div><div class="dg-ansi-canvas dg-graph-canvas" id="dgGraphCanvas"><svg id="dgGraphSVG" class="dg-ansi-circuit dg-interactive-svg" viewBox="0 0 1060 620" width="1060" height="620" aria-label="Lienzo editable de circuito lógico"></svg></div><div class="dg-graph-footer"><span><i class="high"></i> 1 lógico</span><span><i class="low"></i> 0 lógico</span><span><i class="unknown"></i> X · sin definir</span><span>Terminales circulares · clic para conectar</span></div></div></div><div id="dgGraphInspector"></div></section><section class="panel"><h2>Tabla de verdad</h2><p class="small">Pulsa el número de una fila para aplicar su combinación al circuito. Q es la salida conectada al indicador de la derecha; X indica un circuito incompleto.</p><div id="dgGraphTable" class="tablewrap"></div></section>';
+ const svg=$g('SVG');
+ const canvas=$g('Canvas');
+ function message(s){lastMessage=s;$g('Status').textContent=s}
+ function setMode(m){mode=m;placing=null;pending=null;message(m==='wire'?'Selecciona una salida y después una entrada.':m==='disconnect'?'Pulsa una entrada conectada para retirar su cable.':'Arrastra una puerta para cambiar su posición.');paint()}
+ function setPlace(op){if(model.nodes.length>=12){message('Máximo de 12 puertas en el lienzo.');return}placing=op;pending=null;mode='place';message('Pulsa una zona libre del lienzo para colocar '+op+'.');paint()}
+ function paint(preview=null,full=true){
+  const {html,failed}=dgGraphicSVG(model,selected,pending,preview);svg.innerHTML=html;svg.style.width=(dgGraphicW*zoom/100)+'px';svg.style.height=(dgGraphicH*zoom/100)+'px';
+  svg.dataset.mode=mode;const r=dgGraphicValues(model),q=r.q===null?'X':r.q;$g('Q').innerHTML='<span>Salida Q</span><strong class="'+(q===1?'high':q===0?'low':'unknown')+'">'+q+'</strong>';
+  if(!full)return;
+  for(const [id,m] of [['Select','select'],['Wire','wire'],['Disconnect','disconnect']])$g(id).setAttribute('aria-pressed',String(mode===m));
+  $g('Delete').disabled=!selected;
+  $g('Palette').querySelectorAll('[data-graph-op]').forEach(b=>b.setAttribute('aria-pressed',String(placing===b.dataset.graphOp)));
+  $g('Status').textContent=lastMessage+(failed?' Hay '+failed+' conexión(es) que no caben en el trazado; mueve las puertas para dejar espacio.':'');
+  const g=model.nodes.find(n=>n.id===selected),src=[...dgGraphicSources,...model.nodes.filter(n=>n.id!==selected).map(n=>n.id)];
+  $g('Inspector').innerHTML=g?'<div class="dg-graph-inspector"><div><h3>'+g.id+' · '+g.op+'</h3><p class="small">Configuración de la puerta seleccionada.</p></div>'+dgSelect('dgGraphOp','Tipo de puerta',glNames.map(op=>[op,op]),g.op)+dgSelect('dgGraphA','Entrada 1',[['','Sin conectar'],...src.map(s=>[s,s])],g.a||'')+(g.op==='NOT'?'':dgSelect('dgGraphB','Entrada 2',[['','Sin conectar'],...src.map(s=>[s,s])],g.b||''))+'<button type="button" id="dgGraphUseQ" class="btn secondary">Conectar a Q</button></div>':'<p class="small">Selecciona una puerta para editar su tipo o sus conexiones desde el inspector.</p>';
+  if(g){$g('Op').onchange=()=>{g.op=$g('Op').value;if(g.op==='NOT')g.b=null;paint()};for(const [id,port] of [['A','a'],['B','b']]){if(port==='b'&&g.op==='NOT')continue;$g(id).onchange=()=>{const v=$g(id).value;if(!v)g[port]=null;else if(!dgGraphicConnect(model,v,g.id,port))message('Conexión rechazada: se formaría un bucle.');paint()}}$g('UseQ').onclick=()=>{model.output=g.id;paint()}}
+  const active=['A','B','C','D'].reduce((n,k)=>2*n+model.inputs[k],0);
+  $g('Table').innerHTML='<table class="gl-truth"><thead><tr><th>m</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Q</th></tr></thead><tbody>'+dgRange(16).map(i=>{const bits=dgBits(i,4),out=dgGraphicValues(model,Object.fromEntries(['A','B','C','D'].map((k,j)=>[k,bits[j]]))).q;return '<tr class="'+(i===active?'current':'')+'"><td><button type="button" data-graph-row="'+i+'" aria-pressed="'+(i===active)+'">'+i+'</button></td>'+bits.map(b=>'<td>'+b+'</td>').join('')+'<td><b>'+(out===null?'X':out)+'</b></td></tr>'}).join('')+'</tbody></table>';
+  $g('Table').querySelectorAll('[data-graph-row]').forEach(b=>b.onclick=()=>{const bits=dgBits(+b.dataset.graphRow,4);['A','B','C','D'].forEach((k,i)=>model.inputs[k]=bits[i]);paint()});
+ }
+ function coords(e){const matrix=svg.getScreenCTM();if(!matrix)return [0,0];const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const s=p.matrixTransform(matrix.inverse());return [Math.round(s.x/10)*10,Math.round(s.y/10)*10]}
+ function terminal(id,port){
+  if(port==='out'&&mode==='disconnect'){message('Pulsa el terminal de entrada del cable que quieres retirar.');return}
+  if(port==='out'){pending=id;mode='wire';placing=null;message('Salida '+id+' seleccionada. Pulsa una entrada de destino.');paint();return}
+  if(mode==='disconnect'){if(id==='Q')model.output=null;else{const g=model.nodes.find(n=>n.id===id);if(g)g[port]=null}message('Conexión retirada.');paint();return}
+  if(!pending){message('Selecciona primero una salida.');return}
+  if(dgGraphicConnect(model,pending,id,port)){message('Conexión '+pending+' → '+id+' realizada.');pending=null}else message('Conexión rechazada: se formaría un bucle.');paint();
+ }
+ function remove(){if(selected){dgGraphicDelete(model,selected);selected=null;pending=null;message('Puerta y conexiones eliminadas.');paint()}}
+ function activate(t){
+  const term=t.closest('[data-terminal]');if(term){terminal(term.dataset.terminal,term.dataset.port);return true}
+  const inp=t.closest('[data-input]');if(inp){model.inputs[inp.dataset.input]^=1;paint();return true}return false;
+ }
+ svg.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.pointerType!=='touch')return;
+  if(activate(e.target)){e.preventDefault();return}
+  const [x,y]=coords(e);
+  if(mode==='place'){if(dgGraphicPlace(model,x,y)){const g={id:'G'+model.next++,op:placing,x,y,a:null,b:null};model.nodes.push(g);selected=g.id;setMode('select')}else message('Elige una posición libre, alejada de los demás símbolos.');return}
+  const body=e.target.closest('[data-component]');if(body){selected=body.dataset.component;const g=model.nodes.find(n=>n.id===selected);if(mode==='select'){drag={id:g.id,dx:g.x-x,dy:g.y-y};svg.setPointerCapture?.(e.pointerId)}paint();e.preventDefault()}else if(mode==='select'){selected=null;paint()}
+ });
+ svg.addEventListener('pointermove',e=>{const [x,y]=coords(e);if(drag){const g=model.nodes.find(n=>n.id===drag.id),nx=x+drag.dx,ny=y+drag.dy;if(g&&dgGraphicPlace(model,nx,ny,g.id)&&(nx!==g.x||ny!==g.y)){g.x=nx;g.y=ny;paint(null,false)}}else if(mode==='wire'&&pending)paint([x,y],false)});
+ function finish(e){if(drag){drag=null;try{svg.releasePointerCapture?.(e.pointerId)}catch{}paint()}}
+ svg.addEventListener('pointerup',finish);svg.addEventListener('pointercancel',finish);svg.addEventListener('pointerleave',()=>{if(!drag&&pending)paint(null,false)});
+ svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(activate(e.target)){e.preventDefault();return}const g=e.target.closest('[data-component]');if(g){selected=g.dataset.component;paint();e.preventDefault()}}});
+ el.addEventListener('keydown',e=>{if(e.key==='Escape'){setMode('select');e.preventDefault()}if(e.key==='Delete'&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){remove();e.preventDefault()}});
+ $g('Palette').innerHTML=glNames.map(op=>'<button type="button" data-graph-op="'+op+'" class="dg-palette-item" aria-pressed="false"><svg viewBox="-12 -36 98 72" aria-hidden="true">'+dgAnsiShape(op,0,0,0)+'</svg><span>'+op+'</span></button>').join('');
+ $g('Palette').querySelectorAll('[data-graph-op]').forEach(b=>{b.onclick=()=>setPlace(b.dataset.graphOp);b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.graphOp);e.dataTransfer.effectAllowed='copy'}});
+ svg.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});svg.addEventListener('drop',e=>{e.preventDefault();const op=e.dataTransfer.getData('text/plain'),[x,y]=coords(e);if(!glNames.includes(op))return;if(model.nodes.length>=12){message('Máximo de 12 puertas.');return}if(!dgGraphicPlace(model,x,y)){message('Elige una posición libre.');return}const g={id:'G'+model.next++,op,x,y,a:null,b:null};model.nodes.push(g);selected=g.id;setMode('select')});
+ $g('Select').onclick=()=>setMode('select');$g('Wire').onclick=()=>setMode('wire');$g('Disconnect').onclick=()=>setMode('disconnect');$g('Delete').onclick=remove;
+ $g('Example').onclick=()=>{model=dgGraphicExample();selected=null;setMode('select')};$g('Clear').onclick=()=>{model={inputs:{A:0,B:0,C:0,D:0,'0':0,'1':1},nodes:[],output:null,next:1};selected=null;setMode('select')};$g('Arrange').onclick=()=>{dgGraphicAuto(model);paint()};
+ $g('Zoom').value='75';$g('Zoom').onchange=()=>{zoom=+$g('Zoom').value;paint(null,false)};
+ setMode('select');
+}
+
 function dgRouter(el,demux=false){let n=4,s=1,values=[0,1,0,1],d=1;dgStatic(el,demux?'Distribución de una señal':'Selección de una señal',`${dgSelect('dgSize','Número de canales',[[2,2],[4,4],[8,8]],n)}<div id="dgRouterInputs"></div><div id="dgRouterOut"></div>`);function draw(){const selectBits=Math.log2(n),labels=dgRange(n).map(i=>'D'+i);$(el,'dgRouterInputs').innerHTML=`${dgSelect('dgSelect','Selección S (binario)',dgRange(n).map(i=>[i,dgBin(i,selectBits)]),s)}<h3>Entradas</h3>${dgSwitches(demux?['D']:labels,demux?[d]:values.slice(0,n))}`;$(el,'dgSelect').onchange=e=>{s=+e.target.value;draw()};$(el,'dgRouterInputs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(demux)d^=1;else values[+b.dataset.dgBit]^=1;draw()});let outputs=demux?dgRange(n).map(i=>i===s?d:0):[values[s]],h=Math.max(140,n*34+30),mid=h/2,paths='',texts='';dgRange(n).forEach(i=>{const y=30+i*(h-60)/Math.max(1,n-1),active=i===s,xx=demux?220:120;paths+=`<path d="M${demux?220:30} ${y}H${demux?310:120}" stroke="${active?'#007c72':'#a0adb5'}" stroke-width="${active?4:2}"/>`;texts+=`<text x="${demux?316:6}" y="${y+4}">${demux?'Y':'D'}${i}=${demux?outputs[i]:values[i]}</text>`;if(active)paths+=`<path d="M${demux?120:220} ${mid}L${xx} ${y}" stroke="#007c72" stroke-width="3"/>`});$(el,'dgRouterOut').innerHTML=`<div class="chart"><svg viewBox="0 0 360 ${h}" role="img" aria-label="${demux?'Demultiplexor':'Multiplexor'}"><g font-size="12" fill="#183b50"><rect x="120" y="12" width="100" height="${h-24}" rx="8" fill="#eef5f7" stroke="#183b50"/>${paths}<path d="M${demux?30:220} ${mid}H${demux?120:310}" stroke="#007c72" stroke-width="3"/>${texts}<text x="${demux?6:315}" y="${mid+4}">${demux?'D='+d:'Q='+outputs[0]}</text><text x="170" y="${h-18}" text-anchor="middle">S=${dgBin(s,selectBits)}</text></g></svg></div><div class="dg-switches">${outputs.map((v,i)=>dgLamp(v,demux?'Y'+i:'Q')).join('')}</div>${tableHTML(['S',demux?'Salida seleccionada':'Entrada seleccionada','Resultado'],dgRange(n).map(i=>[dgBin(i,selectBits),(demux?'Y':'D')+i,demux?dgRange(n).map(j=>i===j?d:0).join(' '):values[i]]))}`;}$(el,'dgSize').onchange=e=>{n=+e.target.value;s=Math.min(s,n-1);while(values.length<n)values.push(0);draw()};draw()}
 function dgMux(el){dgRouter(el)}function dgDemux(el){dgRouter(el,true)}
 function dgEncoderModel(v,priority){const active=v.flatMap((b,i)=>b?[i]:[]);return {active,valid:active.length>0&&(priority||active.length===1),code:active.length?active.at(-1):0}}

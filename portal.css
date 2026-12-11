@@ -312,3 +312,66 @@ body{background:var(--bg);color:var(--ink)}
 .dg-ansi-circuit .dg-output-tag.high{stroke:var(--dg-high);stroke-width:2}
 :root[data-theme=dark] .dg-ansi-canvas{--dg-paper:#192b37;--dg-ink:#dcebf0;--dg-high:#65d5bf;--dg-low:#8297a4;--dg-gate:#263d49;--dg-grid:#2c414e;border-color:#3b5361}
 @media(max-width:620px){.dg-ansi-canvas{padding:5px}.dg-circuit-heading{margin-top:14px}}
+
+/* v0.13.3 — editor gráfico inspirado en Logisim */
+.dg-graph-lab{min-width:0}
+.dg-graph-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dg-graph-top h2{margin-bottom:5px}
+.dg-graph-q{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 18px;border:1px solid var(--line,#dce5e8);border-radius:8px;white-space:nowrap;font-size:12px}
+.dg-graph-q strong{font:700 28px/1.1 ui-monospace,monospace;color:#667e8a}
+.dg-graph-q strong.high{color:#008574}
+.dg-graph-q strong.unknown{color:#b87913}
+.dg-graph-layout{display:grid;grid-template-columns:154px minmax(0,1fr);gap:10px;align-items:start;margin-top:12px}
+.dg-graph-palette{border:1px solid var(--line,#dce5e8);border-radius:9px;padding:10px;background:var(--bg,#f5f8fa)}
+.dg-graph-palette h3{font-size:12px;margin:6px 0 8px;letter-spacing:.04em}
+#dgGraphPalette{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}
+.dg-palette-item,.dg-graph-tool{color:inherit;border:1px solid var(--line,#cddce0);border-radius:6px;background:var(--panel,#fff);cursor:pointer;padding:5px;font:650 11px/1.4 system-ui;text-align:center}
+.dg-palette-item{display:flex;flex-direction:column;align-items:center;gap:3px}
+.dg-palette-item svg{width:46px;height:34px;--dg-gate:#edf5f5;--dg-ink:#173c50}
+.dg-palette-item .dg-gate-body{fill:var(--dg-gate);stroke:var(--dg-ink);stroke-width:3}
+.dg-palette-item .dg-gate-curve{fill:none;stroke:var(--dg-ink);stroke-width:3}
+.dg-palette-item .dg-pin{display:none}
+.dg-graph-tool{width:100%;margin-bottom:5px;text-align:left;padding:8px}
+.dg-palette-item[aria-pressed=true],.dg-graph-tool[aria-pressed=true]{border-color:#008574;background:#e1f3ed;color:#006c61}
+.dg-graph-tool:disabled{opacity:.5;cursor:default}
+.dg-graph-main{min-width:0}
+.dg-graph-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dg-graph-toolbar .btnrow{margin:0;gap:6px}
+.dg-graph-toolbar .btn{font-size:12px;padding:7px 10px}
+.dg-graph-toolbar .field{display:flex;align-items:center;gap:6px;margin:0}
+.dg-graph-toolbar select{width:auto;min-width:80px;padding:6px}
+.dg-graph-status{min-height:37px;padding:7px 0;font-size:12px;color:var(--muted,#607883)}
+.dg-graph-canvas{padding:0;max-height:650px;overflow:auto;overscroll-behavior:contain}
+.dg-graph-canvas .dg-interactive-svg{display:block;max-width:none;min-width:0;flex-shrink:0;touch-action:none;user-select:none;background-image:radial-gradient(var(--dg-grid) 1px,transparent 1px);background-size:10px 10px;cursor:default}
+.dg-interactive-svg[data-mode=place],.dg-interactive-svg[data-mode=wire]{cursor:crosshair}
+.dg-interactive-svg[data-mode=disconnect]{cursor:crosshair}
+.dg-interactive-svg .dg-movable{cursor:grab}
+.dg-interactive-svg .dg-movable:active{cursor:grabbing}
+.dg-interactive-svg .dg-gate-value{font-size:15px;font-weight:700;pointer-events:none}
+.dg-selection-box{fill:transparent;stroke:none;pointer-events:all}
+.dg-movable.selected .dg-selection-box{fill:#4ca6c016;stroke:#3299ac;stroke-dasharray:4 3;stroke-width:1.5}
+.dg-interactive-svg .dg-terminal{fill:var(--dg-paper);stroke:var(--dg-low);stroke-width:1.8;cursor:crosshair}
+.dg-interactive-svg .dg-terminal.connected.high{fill:var(--dg-high);stroke:var(--dg-high)}
+.dg-interactive-svg .dg-terminal.connected.low{fill:var(--dg-low);stroke:var(--dg-low)}
+.dg-interactive-svg .dg-terminal.unknown{stroke:#ba851d}
+.dg-interactive-svg .dg-terminal:hover,.dg-interactive-svg .dg-terminal.pending,.dg-interactive-svg .dg-terminal:focus{stroke:#dd9b27;stroke-width:3}
+.dg-interactive-svg .dg-terminal.pending{fill:#ffe6a3}
+.dg-interactive-svg .dg-input-component[data-input]{cursor:pointer}
+.dg-interactive-svg .dg-input-component[data-input]:hover .dg-input-tag{stroke:var(--dg-high);stroke-width:2}
+.dg-ansi-circuit .dg-wire.unknown{stroke:#b88937;stroke-dasharray:4 3}
+.dg-ansi-circuit .dg-pin.unknown,.dg-ansi-circuit .dg-state.unknown,.dg-ansi-circuit .dg-gate-value.unknown{fill:#ba851d}
+.dg-ansi-circuit .dg-gate-value.high{fill:var(--dg-high)}
+.dg-ansi-circuit .dg-gate-value.low{fill:var(--dg-ink)}
+.dg-ansi-circuit .dg-preview-wire{fill:none;stroke:#dd9b27;stroke-width:2;stroke-dasharray:5 4;pointer-events:none}
+.dg-graph-footer{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:8px 0 14px;font-size:11px;color:var(--muted,#607883)}
+.dg-graph-footer span{display:inline-flex;align-items:center;gap:5px}
+.dg-graph-footer i{display:inline-block;width:14px;height:3px;background:#91a1ac}
+.dg-graph-footer i.high{background:#008574}
+.dg-graph-footer i.unknown{background:#ba851d}
+.dg-graph-inspector{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));align-items:end;gap:10px;padding:12px;border:1px solid var(--line,#dce5e8);border-radius:9px}
+.dg-graph-inspector h3{margin:0 0 5px}
+.dg-graph-inspector .field{margin:0;min-width:0}
+:root[data-theme=dark] .dg-palette-item,:root[data-theme=dark] .dg-graph-tool{background:#293e4b;color:#dce7ed;border-color:#415864}
+:root[data-theme=dark] .dg-palette-item svg{--dg-ink:#dce7ed;--dg-gate:#263d49}
+:root[data-theme=dark] .dg-palette-item[aria-pressed=true],:root[data-theme=dark] .dg-graph-tool[aria-pressed=true]{background:#214b48;color:#b1f1df;border-color:#70c8b7}
+@media(max-width:700px){.dg-graph-layout{grid-template-columns:1fr}.dg-graph-palette{padding:8px}#dgGraphPalette{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dg-palette-item svg{width:30px;height:26px}.dg-palette-item{font-size:10px}.dg-graph-tool{width:auto;display:inline-block;font-size:10px;margin-right:4px}.dg-graph-canvas{max-height:480px}.dg-graph-palette>p{margin:4px 0}.dg-graph-palette h3{margin:4px 0}.dg-graph-top h2{font-size:18px}}
