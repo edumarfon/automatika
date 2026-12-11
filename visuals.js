@@ -144,5 +144,6 @@ function editorialHero(){
  .replace('#416778','#a8c9cd').replace('#214554','#6d979f')
  .replace('fill="#0d2735" opacity=".55"','fill="#173c50" opacity=".12"')
  .replace('fill="#183848"','fill="#6a929c"').replace('fill="#102e3e"','fill="#416a78"');
+ svg=svg.replace('</svg>','<g stroke="#163b4e" stroke-width="2.2" stroke-linejoin="round"><path d="m76 202 31-13 39 16-31 13z" fill="#284c59" opacity=".22" transform="translate(0 11)"/><path d="m78 140 30-12 36 15-30 12z" fill="#e1f1ef"/><path d="m78 140 36 15v66l-36-15z" fill="#abcbd0"/><path d="m114 155 30-12v66l-30 12z" fill="#537d88"/><path d="m84 150 24 10v55l-24-10z" fill="#e6f4f3"/><path d="m89 158 15 6v16l-15-6z" fill="#163b4e"/><path d="m92 162 9 4v5l-9-4z" fill="#70d7cc" stroke="none"/><circle cx="92" cy="187" r="2.5" fill="#008c87"/><circle cx="101" cy="191" r="2.5" fill="#f3bd56"/><path d="m121 169 16-6m-16 12 16-6m-16 12 16-6" fill="none" stroke="#284c59"/></g></svg>');
  return svg;
 }
