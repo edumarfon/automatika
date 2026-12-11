@@ -422,13 +422,13 @@ function glSymbol(name,v,style='ansi'){
  // For parity with 3+ inputs the ANSI/IEC teaching view uses explicit two-input cascades,
  // avoiding confusion between IEC =1 and odd parity.
  if(n>2&&base==='XOR'){
-  const W=600,H=80+(n-1)*65;let p='',prev=v[0],px=50,py=35;
+  const W=600,H=100+(n-1)*75;let p='',prev=v[0],px=50,py=35;
   const stroke=(d,on)=>'<path d="'+d+'" stroke="'+glColor(on)+'" stroke-width="2.5" fill="none"/>';
   p+='<text x="12" y="40">A · '+v[0]+'</text>';
   for(let i=1;i<n;i++){
-   const x=110+(i-1)*145,y=45+(i-1)*65,final=i===n-1,next=prev^v[i],output=final&&neg?1-next:next;
-   p+=stroke('M'+px+' '+py+'H'+(x-12)+'V'+(y-12)+'H'+x,prev);
-   p+='<text x="12" y="'+(y+17)+'">'+glLetters(n)[i]+' · '+v[i]+'</text>'+stroke('M55 '+(y+12)+'H'+x,v[i]);
+   const x=110+(i-1)*145,y=45+(i-1)*75,final=i===n-1,next=prev^v[i],output=final&&neg?1-next:next;
+   p+=stroke('M'+px+' '+py+'H'+(x-12)+'V'+(y-12)+'H'+(style==='ansi'?x+6:x),prev);
+   p+='<text x="12" y="'+(y+17)+'">'+glLetters(n)[i]+' · '+v[i]+'</text>'+stroke('M55 '+(y+12)+'H'+(style==='ansi'?x+6:x),v[i]);
    if(style==='ansi'){
     p+='<path d="M'+x+' '+(y-26)+' Q'+(x+32)+' '+(y-30)+' '+(x+65)+' '+y+' Q'+(x+32)+' '+(y+30)+' '+x+' '+(y+26)+' Q'+(x+17)+' '+y+' '+x+' '+(y-26)+'Z" fill="#eaf4f5" stroke="#173c50" stroke-width="2"/><path d="M'+(x-7)+' '+(y-26)+' Q'+(x+10)+' '+y+' '+(x-7)+' '+(y+26)+'" fill="none" stroke="#173c50" stroke-width="2"/>';
    }else p+='<rect x="'+x+'" y="'+(y-26)+'" width="65" height="52" rx="2" fill="#eaf4f5" stroke="#173c50" stroke-width="2"/><text x="'+(x+32)+'" y="'+(y+5)+'" text-anchor="middle" font-size="17">'+(style==='fbd'?'XOR':'=1')+'</text>';
@@ -441,7 +441,7 @@ function glSymbol(name,v,style='ansi'){
  const W=430,H=220,mid=110,l=145,r=285,top=39,bottom=181,ys=n===1?[mid]:v.map((_,i)=>66+i*88/(n-1));let p='';
  const line=(d,on)=>'<path d="'+d+'" fill="none" stroke="'+glColor(on)+'" stroke-width="3"/>';
  const txt=(x,y,s,anchor='start',size=14)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'">'+s+'</text>';
- ys.forEach((y,i)=>{let end=l;if(style==='ansi'&&['OR','XOR'].includes(base)){const d=Math.abs(y-mid)/71;end=l+22*(1-d*d)-(base==='XOR'?9:0)}p+=line('M55 '+y+'H'+end,v[i])+txt(12,y+5,glLetters(n)[i]+' · '+v[i])});
+ ys.forEach((y,i)=>{let end=l;if(style==='ansi'&&['OR','XOR'].includes(base)){const d=Math.abs(y-mid)/71;end=l+22*(1-d*d)}p+=line('M55 '+y+'H'+end,v[i])+txt(12,y+5,glLetters(n)[i]+' · '+v[i])});
  if(style==='ansi'){
   const shape=base==='NOT'?'M145 50 L285 110 L145 170Z':base==='AND'?'M145 39 H210 A75 71 0 0 1 210 181 H145Z':'M145 39 Q230 31 285 110 Q230 189 145 181 Q189 110 145 39Z';
   p+='<path d="'+shape+'" fill="#eaf4f5" stroke="#173c50" stroke-width="2.7" stroke-linejoin="round"/>';
