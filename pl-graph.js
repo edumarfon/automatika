@@ -168,3 +168,128 @@ function pgKop(el){
  el.addEventListener('keydown',e=>{if(e.key==='Escape'){tool=null;draw();setStatus('Selecciona un elemento de la red.')}});
  setStatus('Pulsa un símbolo o arrastra una instrucción desde la paleta.');draw();
 }
+
+
+// FBD: blocks can be freely positioned; connections preserve the ordered, acyclic schema-1 model.
+const pgFSources=['I0','I1','I2','I3','N0','N1','0','1'];
+function pgFPin(p,id,port){
+ const src=pgFSources.indexOf(id);if(src>=0)return [120,100+src*80];
+ const r=p[+id.slice(1)-1];if(!r)return null;
+ return port==='out'?[r.x+140,r.y]:[r.x-20,r.y+(r.op==='NOT'?0:port==='a'?-20:20)]
+}
+function pgFConnections(p,values){
+ const rects=[[10,70,100,690],...p.map(r=>[r.x-10,r.y-50,r.x+130,r.y+50])],reserved=pgFSources.map(id=>pgFPin(p,id,'out')),nets=[];
+ p.forEach((r,i)=>{const id='B'+(i+1);reserved.push(pgFPin(p,id,'out'));for(const port of r.op==='NOT'?['a']:['a','b']){const to=pgFPin(p,id,port);reserved.push(to);nets.push({group:r[port],source:r[port],target:id,port,from:pgFPin(p,r[port],'out'),to,value:values[r[port]]})}});
+ return pgRoute(rects,nets,reserved);
+}
+function pgFRemove(p,index){
+ const id='B'+(index+1);p.splice(index,1);
+ for(const r of p)for(const k of ['a','b'])if(r[k]===id)r[k]='0';else if(/^B\d+$/.test(r[k])&&+r[k].slice(1)>index+1)r[k]='B'+(+r[k].slice(1)-1)
+}
+function pgFConnect(p,source,target,port){
+ const i=+target.slice(1)-1,r=p[i];if(!r||!['a','b'].includes(port)||r.op==='NOT'&&port==='b'||!plFsrc(i).includes(source))return false;
+ r[port]=source;return true;
+}
+function pgFSVG(p,s,n,selected,pending){
+ const result=plFBDModel(p,{...s.v,N0:n[0],N1:n[1]}),values={...s.v,N0:n[0],N1:n[1],'0':0,'1':1};result.forEach((r,i)=>values['B'+(i+1)]=r.q);
+ const routes=pgFConnections(p,values);let shapes='';
+ for(const id of pgFSources){const [x,y]=pgFPin(p,id,'out'),v=values[id],clickable=/^I[0-3]$/.test(id);shapes+='<g '+(clickable?'data-pg-input="'+id+'" tabindex="0" role="button" aria-label="Cambiar '+id+'"':'')+' class="pg-source"><rect x="15" y="'+(y-20)+'" width="85" height="40" rx="6" class="pg-block"/>'+pgText(25,y-3,id,'pg-label','start')+pgText(88,y+12,pgNumber(v),'pg-small','end')+'</g>'+pgWire('M100 '+y+'H120',v)+pgPin(x,y,id,'out',v)}
+ p.forEach((r,i)=>{const id='B'+(i+1),{x,y}=r,v=result[i],on=Number.isFinite(v.q)&&v.q!==0;
+  shapes+='<g class="pg-component '+(selected===i?'selected':'')+'" data-pg-component="'+i+'" tabindex="0" role="button" aria-label="Seleccionar '+id+' '+r.op+'"><rect x="'+(x-8)+'" y="'+(y-55)+'" width="136" height="105" rx="6" class="pg-select-box"/>'+pgText(x+60,y-45,id,'pg-label')+'<rect x="'+x+'" y="'+(y-39)+'" width="120" height="78" rx="3" class="pg-block '+(on?'energized':'')+'"/>'+pgText(x+60,y-17,r.op,'pg-label')+pgText(x+60,y+9,pgNumber(v.q),'pg-value')+pgText(x+60,y+27,'OUT','pg-tiny')+'</g>';
+  for(const port of r.op==='NOT'?['a']:['a','b']){const [px,py]=pgFPin(p,id,port),value=v[port];shapes+=pgWire('M'+px+' '+py+'H'+x,value)+pgText(x+5,py+4,port==='a'?'1':'2','pg-tiny','start')+pgPin(px,py,id,port,value)}
+  const [ox,oy]=pgFPin(p,id,'out');shapes+=pgWire('M'+(x+120)+' '+oy+'H'+ox,v.q)+pgPin(ox,oy,id,'out',v.q);
+ });
+ const pick=pending?pgFPin(p,pending,'out'):null;if(pick)shapes+='<circle cx="'+pick[0]+'" cy="'+pick[1]+'" r="10" class="pg-pending"/>';
+ return {html:'<g>'+pgRouteSVG(routes,true)+shapes+'</g>',result,failed:routes.filter(r=>r.failed).length};
+}
+function pgFbd(el){
+ let p=pgNormalizePositions(plLoad('fbd'),pgFOpt,pgFLayout),s=plState(),n=[10,4],selected=-1,pending=null,placing=null,mode='select';
+ const get=id=>$(el,id),palette=plFops.map(op=>pgPaletteItem(op,op,'<svg viewBox="0 0 70 40" aria-hidden="true"><rect x="15" y="5" width="40" height="30" rx="2"/><path d="M4 13H15M4 27H15M55 20H66"/><text x="35" y="24" text-anchor="middle">'+op+'</text></svg>')).join('')+'<h3>Herramientas</h3>'+pgTool('pgSelect','Seleccionar / mover','↖')+pgTool('pgConnect','Conectar','↳')+pgTool('pgDisconnect','Quitar conexión','×')+pgTool('pgDelete','Eliminar bloque','−');
+ el.innerHTML='<section class="panel pg-lab">'+pgProjectHeader('FBD','Editor gráfico de bloques','Arrastra bloques al lienzo, conecta salidas a entradas y modifica los valores para comprobar el resultado.')+pgLayout(palette,pgButton('pgNew','Nuevo')+pgButton('pgArrange','Ordenar')+pgZoom(),pgCanvas())+'</section><section class="panel pg-monitor"><h2>Entradas y supervisión</h2><div id="pgInputs"></div><div class="fieldrow"><label>N0<input id="pgN0" type="number" step="any" value="10"></label><label>N1<input id="pgN1" type="number" step="any" value="4"></label></div><div id="pgResults" class="tablewrap"></div><p class="note">Modelo combinacional de hasta 12 bloques, con conexión a fuentes o bloques anteriores (orden B1, B2…). El destino de un cable retirado vuelve a la constante 0. Las operaciones lógicas interpretan cualquier valor distinto de cero como verdadero; SEL se conserva como selector didáctico de dos entradas (G ? IN : 0), no como la instrucción IEC completa. DIV por cero propaga ERROR.</p></section>';
+ const say=t=>pgStatus(el,t);let status='Selecciona o arrastra un bloque de la paleta. Pulsa una salida y después una entrada para conectarlas.';
+ function draw(full=true){const out=pgFSVG(p,s,n,selected,pending);get('pgSVG').innerHTML=out.html;get('pgSVG').dataset.mode=mode;get('pgBadge').textContent=p.length+' bloques';say(status+(out.failed?' · '+out.failed+' cable(s) sin ruta: mueve los bloques para dejar espacio.':''));if(!full)return;
+  get('pgDelete').disabled=selected<0||p.length<=1;
+  for(const [id,m] of [['pgSelect','select'],['pgConnect','wire'],['pgDisconnect','disconnect']])get(id).setAttribute('aria-pressed',String(mode===m));
+  el.querySelectorAll('[data-pg-add]').forEach(b=>b.setAttribute('aria-pressed',String(placing===b.dataset.pgAdd)));
+  const r=p[selected];
+  get('pgInspector').innerHTML=r?'<div class="pg-inspector-heading"><h3>B'+(selected+1)+' · '+r.op+'</h3><span class="small">Los bloques se evalúan en orden B1 → B'+p.length+'.</span></div><div class="pg-fields">'+pgChoice('op','Operación',plFops,r.op)+pgChoice('a',r.op==='SEL'?'G':'IN1',plFsrc(selected),r.a)+(r.op==='NOT'?'':pgChoice('b',r.op==='SEL'?'IN':'IN2',plFsrc(selected),r.b))+'</div>':'<p class="small">Selecciona un bloque para editar sus propiedades y conexiones.</p>';
+  if(r)get('pgInspector').querySelectorAll('[data-key]').forEach(c=>c.onchange=()=>{r[c.dataset.key]=c.value;draw()});
+  pgInputPanel(el,s,draw);get('pgResults').innerHTML=tableHTML(['Bloque','Operación','IN1','IN2','OUT'],out.result.map((r,i)=>['B'+(i+1),p[i].op,pgNumber(r.a),p[i].op==='NOT'?'—':pgNumber(r.b),pgNumber(r.q)]));
+ }
+ function setMode(m){mode=m;pending=null;placing=null;status=m==='wire'?'Selecciona una salida y luego una entrada de un bloque posterior.':m==='disconnect'?'Pulsa una entrada para devolverla a la constante 0.':'Arrastra un bloque para cambiar su posición.';draw()}
+ function choose(op){if(p.length>=12){say('Máximo de 12 bloques.');return}placing=op;pending=null;mode='place';status='Coloca el bloque '+op+' en una zona libre.';draw()}
+ function add(op,x,y){if(!plFops.includes(op)||p.length>=12||!pgPlaceOK(p,-1,x,y,pgFOpt)){say('No se puede colocar aquí: utiliza una zona libre (máximo 12 bloques).');return false}p.push({op,a:'0',b:'0',x,y});selected=p.length-1;setMode('select');return true}
+ function remove(){if(selected<0||p.length<=1)return;pgFRemove(p,selected);selected=-1;pending=null;status='Bloque eliminado. Las entradas afectadas vuelven a 0.';draw()}
+ function terminal(id,port){
+  if(port==='out'){if(mode==='disconnect'){say('Pulsa una entrada, no una salida.');return}pending=id;mode='wire';placing=null;status='Salida '+id+' seleccionada. Pulsa una entrada de destino.';draw();return}
+  if(mode==='disconnect'){const r=p[+id.slice(1)-1];if(r)r[port]='0';status='Entrada desconectada: fuente 0.';draw();return}
+  if(!pending){say('Selecciona primero una salida.');return}
+  if(pgFConnect(p,pending,id,port)){status=pending+' → '+id+' conectado.';pending=null}else status='Conexión rechazada: el origen debe ser una fuente o un bloque anterior.';draw()
+ }
+ pgBindCanvas(el,{terminal,input:id=>{s.v[id]^=1;draw()},place:(x,y)=>{if(!placing)return false;add(placing,x,y);return true},drop:add,select:i=>{selected=i;draw();return mode==='select'?p[i]:null},deselect:()=>{if(mode==='select'){selected=-1;draw()}},move:(i,x,y)=>{if(pgPlaceOK(p,i,x,y,pgFOpt)&&(p[i].x!==x||p[i].y!==y)){Object.assign(p[i],{x,y});draw(false)}},finish:()=>draw(),cancel:()=>setMode('select'),remove});
+ pgBindPalette(el,choose);get('pgSelect').onclick=()=>setMode('select');get('pgConnect').onclick=()=>setMode('wire');get('pgDisconnect').onclick=()=>setMode('disconnect');get('pgDelete').onclick=remove;
+ function replace(v){p=pgNormalizePositions(v,pgFOpt,pgFLayout);s=plState();selected=-1;setMode('select')}
+ plBindProject(el,'fbd',()=>p,replace);get('pgNew').onclick=()=>replace([{op:'AND',a:'0',b:'0'}]);get('pgArrange').onclick=()=>{pgFLayout(p);draw()};for(let i=0;i<2;i++)get('pgN'+i).oninput=()=>{n[i]=get('pgN'+i).valueAsNumber;draw()};draw();
+}
+// GRAFCET: free positioning of steps and explicit transition links, with original single-token engine.
+function pgGRemove(p,index){
+ if(index<=0||index>=p.length)return false;
+ p.splice(index,1);for(const r of p)for(const k of ['target','target2'])r[k]=r[k]===index?0:r[k]>index?r[k]-1:r[k];return true;
+}
+function pgGConnect(p,source,port,target){
+ if(!p[source]||!p[target]||!['main','alt'].includes(port))return false;
+ if(port==='alt'){p[source].alt=true;p[source].target2=target}else p[source].target=target;return true
+}
+function pgGPin(p,i,port){const r=p[i];if(!r)return null;return port==='in'?[r.x,r.y-50]:[r.x+(r.alt?(port==='main'?-40:50):0),r.y+90]}
+function pgGConnections(p,s){
+ const nets=[],reserved=[],rects=p.map(r=>[r.x-90,r.y-40,r.x+170,r.y+80]);
+ p.forEach((r,i)=>{reserved.push(pgGPin(p,i,'in'));for(const port of r.alt?['main','alt']:['main'])reserved.push(pgGPin(p,i,port))});
+ p.forEach((r,i)=>{const active=s.step===i,main=!!plRead(s.v,r.a)!==r.not;
+  for(const port of r.alt?['main','alt']:['main']){const target=port==='main'?r.target:r.target2;const value=+(active&&(port==='main'?main:!main&&!!plRead(s.v,r.b)));nets.push({group:'E'+target,from:pgGPin(p,i,port),to:pgGPin(p,target,'in'),value,alternate:port==='alt'})}
+ });
+ const routes=pgRoute(rects,nets,reserved);return routes.sort((a,b)=>a.value-b.value)
+}
+function pgGSVG(p,s,selected,pending){
+ const routes=pgGConnections(p,s);let shapes='';
+ p.forEach((r,i)=>{const {x,y}=r,active=s.step===i,id='E'+i,a=!!plRead(s.v,r.a)!==r.not,b=r.alt&&!!plRead(s.v,r.b),main=+(active&&a),alt=+(active&&!a&&b);
+  shapes+=pgWire('M'+x+' '+(y-50)+'V'+(y-25),+active)+'<path d="M'+(x-4)+' '+(y-34)+'L'+x+' '+(y-28)+'L'+(x+4)+' '+(y-34)+'" class="pg-symbol"/>'+pgPin(x,y-50,id,'in',+active);
+  shapes+='<g class="pg-component '+(selected===i?'selected':'')+'" data-pg-component="'+i+'" tabindex="0" role="button" aria-label="Seleccionar etapa '+i+'"><rect x="'+(x-34)+'" y="'+(y-35)+'" width="199" height="70" rx="6" class="pg-select-box"/><rect x="'+(x-25)+'" y="'+(y-25)+'" width="50" height="50" class="pg-block '+(active?'energized':'')+'"/>'+(i===0?'<rect x="'+(x-20)+'" y="'+(y-20)+'" width="40" height="40" class="pg-initial"/>':'')+pgText(x,y+5,String(i),'pg-stage-number')+pgWire('M'+(x+25)+' '+y+'H'+(x+45),+active)+'<rect x="'+(x+45)+'" y="'+(y-18)+'" width="115" height="36" rx="2" class="pg-block '+(active&&r.action!=='0'?'energized':'')+'"/>'+pgText(x+102,y+5,r.action==='0'?'Sin acción':r.action,'pg-label')+'</g>';
+  if(active)shapes+=pgText(x,y-33,'ACTIVA','pg-active-text');
+  shapes+=pgWire('M'+x+' '+(y+25)+'V'+(y+35),+active);
+  for(const port of r.alt?['main','alt']:['main']){const [px,py]=pgGPin(p,i,port),isAlt=port==='alt',v=isAlt?alt:main,cond=isAlt?r.b:r.a,neg=!isAlt&&r.not;
+   shapes+=pgWire('M'+x+' '+(y+35)+'H'+px+'V'+(y+57),+active)+'<path d="M'+(px-17)+' '+(y+57)+'H'+(px+17)+'" class="pg-transition '+(v?'energized':'')+'"/>'+pgWire('M'+px+' '+(y+57)+'V'+py,v);
+   const tx=px+21,ty=y+61;
+   shapes+='<text x="'+tx+'" y="'+ty+'" class="pg-label" text-anchor="start">'+(neg?'<tspan text-decoration="overline">'+esc(cond)+'</tspan>':esc(cond))+'</text>'+pgText(px,y+78,isAlt?'alt.':'t'+i,'pg-tiny');
+   shapes+=pgPin(px,py,id,port,v)
+  }
+ });
+ if(pending){const [px,py]=pgGPin(p,pending.index,pending.port);shapes+='<circle cx="'+px+'" cy="'+py+'" r="10" class="pg-pending"/>'}
+ return {html:'<g>'+pgRouteSVG(routes)+shapes+'</g>',failed:routes.filter(r=>r.failed).length};
+}
+function pgGrafcet(el){
+ let p=pgNormalizePositions(plLoad('grafcet'),pgGOpt,pgGLayout),s={...plState(),step:0},selected=-1,pending=null,placing=false,mode='select',timer=null;
+ const get=id=>$(el,id),stop=()=>{if(timer!==null){clearInterval(timer);timer=null}},reset=()=>{stop();s={...plState(),step:0}},palette=pgPaletteItem('STEP','Etapa','<svg viewBox="0 0 70 40" aria-hidden="true"><rect x="23" y="6" width="24" height="24"/><text x="35" y="22" text-anchor="middle">n</text></svg>')+'<h3>Herramientas</h3>'+pgTool('pgSelect','Seleccionar / mover','↖')+pgTool('pgConnect','Conectar transición','↳')+pgTool('pgAlt','Añadir / quitar alternativa','Y')+pgTool('pgDelete','Eliminar etapa','−');
+ el.innerHTML='<section class="panel pg-lab">'+pgProjectHeader('GRAFCET','Editor gráfico de etapas y transiciones','Construye secuencias con etapas, acciones y receptividades. Mueve las etapas o conecta los terminales de transición con una etapa de destino.')+pgLayout(palette,pgButton('pgNew','Nuevo')+pgButton('pgArrange','Ordenar')+pgZoom(),pgCanvas())+'</section><section class="panel pg-monitor"><h2>Simulación de la secuencia</h2><div id="pgInputs"></div><div class="btnrow">'+pgButton('pgStep','Evaluar transiciones',true)+pgButton('pgRun','Continuo')+pgButton('pgPause','Pausa')+pgButton('pgReset','Reiniciar en E0')+'</div><div id="pgResults"></div><details><summary>Historial de transiciones</summary><div id="pgTrace" class="tablewrap"></div></details><p class="note">Modelo didáctico de token único, E0 inicial, máximo 12 etapas, una acción continua por etapa y hasta dos transiciones alternativas con prioridad de la principal. Un cambio de etapa como máximo por ciclo. No incluye divergencias simultáneas AND, acciones memorizadas ni receptividades temporizadas.</p></section>';
+ let status='Selecciona una etapa o coloca una nueva. Los terminales inferiores son transiciones; los superiores reciben conexiones.';
+ function draw(full=true){const r=pgGSVG(p,s,selected,pending);get('pgSVG').innerHTML=r.html;get('pgSVG').dataset.mode=mode;get('pgBadge').textContent='E'+s.step+' · ciclo '+s.cycle;pgStatus(el,status+(r.failed?' · '+r.failed+' transición(es) sin ruta: reorganiza las etapas.':''));if(!full)return;
+  get('pgDelete').disabled=selected<=0;get('pgAlt').disabled=selected<0;for(const [id,m] of [['pgSelect','select'],['pgConnect','wire']])get(id).setAttribute('aria-pressed',String(mode===m));el.querySelectorAll('[data-pg-add]').forEach(b=>b.setAttribute('aria-pressed',String(placing)));
+  const stage=p[selected],ins=['0','1',...plVars.slice(0,4)],targets=p.map((_,i)=>[i,'E'+i]);
+  get('pgInspector').innerHTML=stage?'<div class="pg-inspector-heading"><h3>E'+selected+(selected===0?' · Inicial':'')+'</h3><span class="small">Acciones y receptividades de la etapa.</span></div><div class="pg-fields">'+pgChoice('action','Acción',[['0','Sin acción'],...plOut],stage.action)+pgChoice('a','Receptividad',ins,stage.a)+pgCheck('not','Negar condición',stage.not)+pgChoice('target','Destino principal',targets,stage.target)+pgCheck('alt','Alternativa activa',stage.alt)+(stage.alt?pgChoice('b','Receptividad alternativa',ins,stage.b)+pgChoice('target2','Destino alternativo',targets,stage.target2):'')+'</div>':'<p class="small">Selecciona una etapa para editar su acción y sus transiciones.</p>';
+  if(stage)get('pgInspector').querySelectorAll('[data-key]').forEach(c=>c.onchange=()=>{stage[c.dataset.key]=c.type==='checkbox'?c.checked:c.dataset.key.startsWith('target')?+c.value:c.value;reset();draw()});
+  pgInputPanel(el,s,draw);get('pgResults').innerHTML=metrics([['Etapa activa','E'+s.step],['Acción activa',p[s.step].action==='0'?'Ninguna':p[s.step].action],['Ciclos',s.cycle]])+tableHTML(['Salida','Valor'],plOut.map(k=>[k,+(p[s.step].action===k)]));get('pgTrace').innerHTML=s.history.length?tableHTML(['Ciclo','Origen','Principal','Alternativa','Destino'],s.history.map(([c,a,b,d,e])=>[c,'E'+a,b,d,'E'+e])):'';get('pgRun').disabled=timer!==null;get('pgPause').disabled=timer===null
+ }
+ function setMode(m){mode=m;pending=null;placing=false;status=m==='wire'?'Pulsa una transición inferior y luego el terminal superior de una etapa.':'Arrastra una etapa para cambiar su posición.';draw()}
+ function choose(){if(p.length>=12){pgStatus(el,'Máximo de 12 etapas.');return}placing=true;mode='place';pending=null;status='Coloca una etapa en una zona libre.';draw()}
+ const blank=()=>({action:'0',a:'I0',not:false,target:0,alt:false,b:'I3',target2:0});
+ function add(op,x,y){if(op!=='STEP'||p.length>=12||!pgPlaceOK(p,-1,x,y,pgGOpt)){pgStatus(el,'No se puede colocar aquí. Deja espacio para la acción y las transiciones.');return false}p.push({...blank(),x,y});selected=p.length-1;reset();setMode('select');return true}
+ function remove(){if(pgGRemove(p,selected)){selected=-1;reset();setMode('select')}}
+ function terminal(id,port){const index=+id.slice(1);
+  if(port!=='in'){pending={index,port};mode='wire';placing=false;status='Transición de '+id+' seleccionada. Pulsa la entrada de la etapa destino.';draw();return}
+  if(!pending){pgStatus(el,'Selecciona primero una transición inferior.');return}
+  if(pgGConnect(p,pending.index,pending.port,index)){status='Transición E'+pending.index+' → E'+index+' conectada.';pending=null;reset()}draw()
+ }
+ pgBindCanvas(el,{terminal,place:(x,y)=>{if(!placing)return false;add('STEP',x,y);return true},drop:add,select:i=>{selected=i;draw();return mode==='select'?p[i]:null},deselect:()=>{if(mode==='select'){selected=-1;draw()}},move:(i,x,y)=>{if(pgPlaceOK(p,i,x,y,pgGOpt)&&(p[i].x!==x||p[i].y!==y)){Object.assign(p[i],{x,y});draw(false)}},finish:()=>draw(),cancel:()=>setMode('select'),remove});
+ pgBindPalette(el,choose);get('pgSelect').onclick=()=>setMode('select');get('pgConnect').onclick=()=>setMode('wire');get('pgAlt').onclick=()=>{if(selected>=0){p[selected].alt=!p[selected].alt;reset();setMode('select')}};get('pgDelete').onclick=remove;
+ function replace(v){p=pgNormalizePositions(v,pgGOpt,pgGLayout);selected=-1;reset();setMode('select')}
+ plBindProject(el,'grafcet',()=>p,replace);get('pgNew').onclick=()=>replace([blank()]);get('pgArrange').onclick=()=>{pgGLayout(p);draw()};get('pgStep').onclick=()=>{stop();plGStep(p,s);draw()};get('pgRun').onclick=()=>{if(timer===null){timer=setInterval(()=>{if(!el.isConnected){stop();return}plGStep(p,s);draw()},500);draw()}};get('pgPause').onclick=()=>{stop();draw()};get('pgReset').onclick=()=>{reset();draw()};draw();
+}
