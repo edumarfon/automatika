@@ -1,6 +1,6 @@
 'use strict';
 // Catálogo ampliable: añadir asignaturas, unidades y herramientas con identificadores estables.
-const catalog=[{id:'ssp',name:'Sistemas Secuenciales Programables',short:'SSP',units:[{id:'ssp/ud5',name:'Fundamentos de lógica digital aplicada al PLC',code:'UD5',tools:[{id:'ssp/ud5/numeracion',name:'Conversor de sistemas de numeración',desc:'Convierte números entre decimal, binario, octal y hexadecimal y observa su representación en bits.',section:'2 · Sistemas de numeración',glyph:'16',render:converter},{id:'ssp/ud5/registro',name:'Memoria y direccionamiento Siemens S7',desc:'Crea variables como en TIA Portal, visualiza bits y bytes, escribe valores y detecta solapamientos de memoria.',section:'1 y 2 · Representación digital',glyph:'01',render:register},{id:'ssp/ud5/logica',name:'Funciones lógicas',desc:'Explora puertas lógicas, tablas de verdad y su representación equivalente en KOP.',section:'4 · Funciones lógicas',glyph:'&',render:logic}]}]}];
+const catalog=[{id:'ssp',name:'Sistemas Secuenciales Programables',short:'SSP',units:[{id:'ssp/ud5',name:'Fundamentos de lógica digital aplicada al PLC',code:'UD5',tools:[{id:'ssp/ud5/numeracion',name:'Conversor de sistemas de numeración',desc:'Convierte números entre decimal, binario, octal y hexadecimal y observa su representación en bits.',section:'2 · Sistemas de numeración',glyph:'16',render:converter},{id:'ssp/ud5/registro',name:'Memoria y direccionamiento Siemens S7',desc:'Crea variables como en TIA Portal, visualiza bits y bytes, escribe valores y detecta solapamientos de memoria.',section:'1 y 2 · Representación digital',glyph:'01',render:register},{id:'ssp/ud5/logica',name:'Funciones lógicas',desc:'Explora puertas ANSI e IEC, tablas de verdad interactivas, cronogramas y equivalencias KOP, FBD y SCL.',section:'4 · Funciones lógicas',glyph:'&',render:logic}]}]}];
 // Nuevos bloques temáticos: numeración oficial solo donde ya existía en v0.1.
 const T=(base,id,name,desc,section,glyph,render)=>({id:base+'/'+id,name,desc,section,glyph,render});
 const U=(subject,id,code,name,entries)=>({id:subject+'/'+id,code,name,tools:entries.map(e=>T(subject+'/'+id,...e))});
@@ -167,7 +167,7 @@ function home(){
  <section class="portal-section">${sectionHeading('','Laboratorio de PLC','Edita programas y experimenta con la automatización.',link('ssp/laboratorio-plc','Ver laboratorio →','textlink'))}<div class="resourcegrid">${selected(plc).map(e=>tile(e.t,e.s)).join('')}</div></section>
  <section class="portal-section">${sectionHeading('','Herramientas a tu medida','Elige el tipo de recurso que necesitas.')}<div class="kindgrid">${Object.entries(kinds).map(([id,[label,desc,icon]])=>`<a class="kindcard" href="#${id}"><span class="kindicon">${ico(icon)}</span><div><h3>${label}</h3><p>${desc}</p><small>${entries.filter(e=>kindOf(e.t)===id).length} recursos</small></div>${ico('arrow')}</a>`).join('')}</div></section>
  ${recent.length?`<section class="portal-section">${sectionHeading('','Vistos recientemente','Retoma una herramienta que hayas utilizado.',link('favoritos','Mis favoritos →','textlink'))}<div class="resourcegrid">${selected(recent.slice(0,4)).map(e=>tile(e.t,e.s)).join('')}</div></section>`:''}
- <section class="portal-section home-about"><div><p class="eyebrow">UN PROYECTO EDUCATIVO</p><h2>De la teoría a la práctica.</h2><p>Automatika es una iniciativa de Eduardo Márquez Font, profesor de FP e ingeniero electrónico industrial. Las herramientas son modelos didácticos en fase de revisión.</p>${link('acerca','Conoce el proyecto →','textlink')}</div><div class="about-version"><span>Versión actual</span><strong>v0.12.2</strong><a href="https://github.com/edumarfon/automatika/commits/main/" target="_blank" rel="noopener noreferrer">Historial de actualizaciones ↗</a></div></section>`;
+ <section class="portal-section home-about"><div><p class="eyebrow">UN PROYECTO EDUCATIVO</p><h2>De la teoría a la práctica.</h2><p>Automatika es una iniciativa de Eduardo Márquez Font, profesor de FP e ingeniero electrónico industrial. Las herramientas son modelos didácticos en fase de revisión.</p>${link('acerca','Conoce el proyecto →','textlink')}</div><div class="about-version"><span>Versión actual</span><strong>v0.12.3</strong><a href="https://github.com/edumarfon/automatika/commits/main/" target="_blank" rel="noopener noreferrer">Historial de actualizaciones ↗</a></div></section>`;
  const input=document.querySelector('#homequery'),suggestions=document.querySelector('#home-suggestions');
  input.oninput=()=>{
   const words=normalizeText(input.value.trim()).split(/\s+/).filter(Boolean);
@@ -389,11 +389,165 @@ function register(el){
  $('s7-exercise').onsubmit=e=>{e.preventDefault();grade(false)};$('s7-solution').onclick=()=>grade(true);$('s7-next').onclick=()=>{exerciseIndex=(exerciseIndex+1)%exercises.length;newQuestion()};newQuestion();reset('overlap');
 }
 
-const gates={AND:{f:(a,b)=>a&&b,s:'Q = A · B',symbol:'&',description:'La salida se activa únicamente si ambas entradas están activadas.'},OR:{f:(a,b)=>a||b,s:'Q = A + B',symbol:'≥1',description:'La salida se activa cuando al menos una entrada está activada.'},NOT:{f:a=>!a,s:'Q = ¬A',symbol:'1',neg:true,description:'La salida es el estado contrario al de la entrada.'},NAND:{f:(a,b)=>!(a&&b),s:'Q = ¬(A · B)',symbol:'&',neg:true,description:'La salida es la negación de AND.'},NOR:{f:(a,b)=>!(a||b),s:'Q = ¬(A + B)',symbol:'≥1',neg:true,description:'La salida es la negación de OR.'},XOR:{f:(a,b)=>a!==b,s:'Q = A ⊕ B',symbol:'=1',description:'La salida se activa cuando las dos entradas son diferentes.'},XNOR:{f:(a,b)=>a===b,s:'Q = ¬(A ⊕ B)',symbol:'=1',neg:true,description:'La salida se activa cuando las dos entradas son iguales.'}};
-function gateSVG(g,a,b,q){const col=v=>v?'#007c72':'#a0adb5',one=g===gates.NOT;return `<svg viewBox="0 0 360 150" role="img" aria-label="Símbolo lógico ${g.symbol}; salida ${+q}"><g fill="none" stroke-width="3"><path d="M38 ${one?75:52}H130" stroke="${col(a)}"/>${one?'':`<path d="M38 99H130" stroke="${col(b)}"/>`}<rect x="130" y="27" width="100" height="96" rx="1" stroke="#183b50" fill="#eef5f7"/>${g.neg?'<circle cx="237" cy="75" r="7" stroke="#183b50" fill="white"/>':''}<path d="M${g.neg?244:230} 75H322" stroke="${col(q)}"/></g><g fill="#183b50" font-family="system-ui" font-size="16" font-weight="650"><text x="18" y="${one?80:57}">A</text>${one?'':'<text x="18" y="104">B</text>'}<text x="180" y="70" text-anchor="middle" font-size="23">${g.symbol}</text><text x="330" y="80">Q</text></g></svg>`}
-// Esquemas LD equivalentes en suma de productos; estados lógicos no implican cableado físico.
-function ladderSVG(name,a,b,q){const branches={AND:[[['A',false],['B',false]]],OR:[[['A',false]],[['B',false]]],NOT:[[['A',true]]],NAND:[[['A',true]],[['B',true]]],NOR:[[['A',true],['B',true]]],XOR:[[['A',false],['B',true]],[['A',true],['B',false]]],XNOR:[[['A',false],['B',false]],[['A',true],['B',true]]]}[name];const col=v=>v?'#007c72':'#a0adb5', ys=branches.length===1?[85]:[45,120];let p=`<path d="M15 12V153 M345 12V153" stroke="#183b50" stroke-width="2"/><path d="M15 85H45 M45 ${ys[0]}V${ys.at(-1)}" stroke="${col(true)}" stroke-width="2"/>`;branches.forEach((branch,r)=>{let y=ys[r],state=true,x=45;branch.forEach(([v,neg],i)=>{let c=branch.length===1?115:90+i*80;const input=v==='A'?a:b,pass=neg?!input:input;p+=`<path d="M${x} ${y}H${c}" stroke="${col(state)}" stroke-width="2.5"/><path d="M${c} ${y-11}V${y+11} M${c+18} ${y-11}V${y+11}${neg?` M${c-4} ${y+13}L${c+22} ${y-13}`:''}" stroke="#183b50" stroke-width="2"/><text x="${c+9}" y="${y-18}" fill="#183b50" text-anchor="middle" font-size="13">${v}</text>`;state=state&&pass;x=c+18});p+=`<path d="M${x} ${y}H255" stroke="${col(state)}" stroke-width="2.5"/>`});p+=`<path d="M255 ${ys[0]}V${ys.at(-1)} M255 85H282 M310 85H345" stroke="${col(q)}" stroke-width="2.5"/><path d="M291 73Q273 85 291 97 M301 73Q319 85 301 97" stroke="${col(q)}" stroke-width="2.5" fill="none"/><text x="296" y="65" fill="#183b50" text-anchor="middle" font-size="13">Q</text>`;return `<svg viewBox="0 0 360 160" role="img" aria-label="Diagrama KOP equivalente">${p}</svg>`}
-function logic(el){let name='AND',a=true,b=false;el.innerHTML=`<section class="panel"><h2>Selecciona una función</h2><div class="gatebuttons" id="gates">${Object.keys(gates).map(k=>`<button data-gate="${k}" aria-pressed="${k===name}">${k}</button>`).join('')}</div><div class="switchrow"><label>Entrada A<button class="bit" id="a" aria-label="Entrada A">1</button></label><label id="blabel">Entrada B<button class="bit" id="b" aria-label="Entrada B">0</button></label><label>Salida Q<span class="bit" id="q" aria-live="polite">0</span></label></div><div id="formula" class="formula"></div><p id="desc"></p></section><div class="toolgrid"><section class="panel"><h2>Puerta lógica (simbología IEC)</h2><div class="gateviz" id="gateviz"></div><h2>Equivalencia en KOP (LD)</h2><div class="ladder" id="ladder"></div><p class="small">Verde: camino lógico activo. Los contactos negados evalúan el valor 0 de una variable.</p></section><section class="panel"><h2>Tabla de verdad</h2><div id="truth" class="tablewrap"></div><p class="note">La fila resaltada corresponde a la combinación de entradas seleccionada.</p></section></div>`;
-function render(){const g=gates[name],q=!!g.f(a,b),one=name==='NOT';el.querySelectorAll('[data-gate]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.gate===name)));el.querySelector('#blabel').hidden=one;for(const [id,v] of [['a',a],['b',b],['q',q]]){const node=el.querySelector('#'+id);node.textContent=+v;node.classList.toggle('on',v);if(id!=='q')node.setAttribute('aria-pressed',String(v))}el.querySelector('#formula').textContent=g.s;el.querySelector('#desc').textContent=g.description;el.querySelector('#gateviz').innerHTML=gateSVG(g,a,b,q);el.querySelector('#ladder').innerHTML=ladderSVG(name,a,b,q);const rows=one?[[false,false],[true,false]]:[[false,false],[false,true],[true,false],[true,true]];el.querySelector('#truth').innerHTML=`<table><thead><tr><th>A</th>${one?'':'<th>B</th>'}<th>Q</th></tr></thead><tbody>${rows.map(([x,y])=>`<tr class="${x===a&&(one||y===b)?'current':''}"><td>${+x}</td>${one?'':`<td>${+y}</td>`}<td>${+!!g.f(x,y)}</td></tr>`).join('')}</tbody></table>`;}
-el.querySelectorAll('[data-gate]').forEach(btn=>btn.onclick=()=>{name=btn.dataset.gate;render()});el.querySelector('#a').onclick=()=>{a=!a;render()};el.querySelector('#b').onclick=()=>{b=!b;render()};render()}
+
+/* Revisión 03 — laboratorio de funciones elementales. XOR/XNOR de n entradas = paridad. */
+const glNames=['AND','OR','NOT','NAND','NOR','XOR','XNOR'];
+const glDesc={AND:'Todas las entradas deben estar activas.',OR:'Al menos una entrada debe estar activa.',NOT:'Invierte el estado de la única entrada.',NAND:'La salida es 0 únicamente cuando todas las entradas son 1.',NOR:'La salida es 1 únicamente cuando todas las entradas son 0.',XOR:'La salida es 1 cuando el número de entradas activas es impar.',XNOR:'La salida es 1 cuando el número de entradas activas es par.'};
+function glEval(name,v){const count=v.filter(Boolean).length;return +(name==='AND'?count===v.length:name==='OR'?count>0:name==='NOT'?!v[0]:name==='NAND'?count!==v.length:name==='NOR'?count===0:name==='XOR'?count%2===1:count%2===0)}
+function glRows(n){return Array.from({length:2**n},(_,i)=>Array.from({length:n},(_,j)=>(i>>(n-1-j))&1))}
+const glLetters=n=>[...'ABCD'].slice(0,n);
+const glBar=s=>'<span class="gl-neg">'+s+'</span>';
+function glFormula(name,n){
+ const x=glLetters(n),base=name==='NOT'?x[0]:x.join(name==='AND'||name==='NAND'?' · ':name==='OR'||name==='NOR'?' + ':' ⊕ ');
+ return 'Q = '+(['NOT','NAND','NOR','XNOR'].includes(name)?glBar(base):base);
+}
+function glBranches(name,n){
+ const x=glLetters(n).map((_,i)=>i),row=(neg)=>x.map(i=>[i,neg]);
+ if(name==='AND')return [row(false)];
+ if(name==='OR')return x.map(i=>[[i,false]]);
+ if(name==='NOT')return [[[0,true]]];
+ if(name==='NAND')return x.map(i=>[[i,true]]);
+ if(name==='NOR')return [row(true)];
+ return glRows(n).filter(v=>glEval(name,v)).map(v=>v.map((bit,i)=>[i,!bit]));
+}
+const glColor=v=>v?'#008574':'#8c9da6';
+function glSCL(name,n,industrial=false){
+ const ex=glExamples[name],x=industrial?ex.inputs.slice(0,n).map(s=>'"'+s+'"'):glLetters(n).map(s=>'#'+s),q=industrial?'"'+ex.out+'"':'#Q';
+ let expr=name==='NOT'?'NOT '+x[0]:x.join(' '+(name==='NAND'?'AND':name==='NOR'?'OR':name==='XNOR'?'XOR':name)+' ');
+ if(['NAND','NOR','XNOR'].includes(name))expr='NOT ('+expr+')';
+ return q+' := '+expr+';';
+}
+function glSymbol(name,v,style='ansi'){
+ const n=v.length,q=glEval(name,v),neg=['NOT','NAND','NOR','XNOR'].includes(name),base=name==='NAND'?'AND':name==='NOR'?'OR':name==='XNOR'?'XOR':name;
+ // For parity with 3+ inputs the ANSI/IEC teaching view uses explicit two-input cascades,
+ // avoiding confusion between IEC =1 and odd parity.
+ if(n>2&&base==='XOR'){
+  const W=600,H=100+(n-1)*75;let p='',prev=v[0],px=50,py=35;
+  const stroke=(d,on)=>'<path d="'+d+'" stroke="'+glColor(on)+'" stroke-width="2.5" fill="none"/>';
+  p+='<text x="12" y="40">A · '+v[0]+'</text>';
+  for(let i=1;i<n;i++){
+   const x=110+(i-1)*145,y=45+(i-1)*75,final=i===n-1,next=prev^v[i],output=final&&neg?1-next:next;
+   p+=stroke('M'+px+' '+py+'H'+(x-12)+'V'+(y-12)+'H'+(style==='ansi'?x+6:x),prev);
+   p+='<text x="12" y="'+(y+17)+'">'+glLetters(n)[i]+' · '+v[i]+'</text>'+stroke('M55 '+(y+12)+'H'+(style==='ansi'?x+6:x),v[i]);
+   if(style==='ansi'){
+    p+='<path d="M'+x+' '+(y-26)+' Q'+(x+32)+' '+(y-30)+' '+(x+65)+' '+y+' Q'+(x+32)+' '+(y+30)+' '+x+' '+(y+26)+' Q'+(x+17)+' '+y+' '+x+' '+(y-26)+'Z" fill="#eaf4f5" stroke="#173c50" stroke-width="2"/><path d="M'+(x-7)+' '+(y-26)+' Q'+(x+10)+' '+y+' '+(x-7)+' '+(y+26)+'" fill="none" stroke="#173c50" stroke-width="2"/>';
+   }else p+='<rect x="'+x+'" y="'+(y-26)+'" width="65" height="52" rx="2" fill="#eaf4f5" stroke="#173c50" stroke-width="2"/><text x="'+(x+32)+'" y="'+(y+5)+'" text-anchor="middle" font-size="17">'+(style==='fbd'?'XOR':'=1')+'</text>';
+   px=x+65;py=y;if(final&&neg){p+='<circle cx="'+(px+5)+'" cy="'+y+'" r="5" fill="white" stroke="#173c50" stroke-width="2"/>';px+=10}
+   prev=output;
+  }
+  p+=stroke('M'+px+' '+py+'H'+(W-55),q)+'<text x="'+(W-48)+'" y="'+(py+5)+'">Q · '+q+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+name+' en cascada, salida '+q+'" font-family="system-ui" font-size="12" fill="#173c50">'+p+'</svg>';
+ }
+ const W=430,H=220,mid=110,l=145,r=285,top=39,bottom=181,ys=n===1?[mid]:v.map((_,i)=>66+i*88/(n-1));let p='';
+ const line=(d,on)=>'<path d="'+d+'" fill="none" stroke="'+glColor(on)+'" stroke-width="3"/>';
+ const txt=(x,y,s,anchor='start',size=14)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'">'+s+'</text>';
+ ys.forEach((y,i)=>{let end=l;if(style==='ansi'&&['OR','XOR'].includes(base)){const d=Math.abs(y-mid)/71;end=l+22*(1-d*d)}p+=line('M55 '+y+'H'+end,v[i])+txt(12,y+5,glLetters(n)[i]+' · '+v[i])});
+ if(style==='ansi'){
+  const shape=base==='NOT'?'M145 50 L285 110 L145 170Z':base==='AND'?'M145 39 H210 A75 71 0 0 1 210 181 H145Z':'M145 39 Q230 31 285 110 Q230 189 145 181 Q189 110 145 39Z';
+  p+='<path d="'+shape+'" fill="#eaf4f5" stroke="#173c50" stroke-width="2.7" stroke-linejoin="round"/>';
+  if(base==='XOR')p+='<path d="M136 39 Q180 110 136 181" fill="none" stroke="#173c50" stroke-width="2.7"/>';
+ }else{
+  p+='<rect x="'+l+'" y="'+top+'" width="'+(r-l)+'" height="'+(bottom-top)+'" rx="2" fill="#eaf4f5" stroke="#173c50" stroke-width="2.7"/>';
+  p+=txt(215,118,style==='fbd'?base:base==='AND'?'&amp;':base==='OR'?'≥1':base==='NOT'?'1':'=1','middle',25);
+ }
+ if(neg)p+='<circle cx="293" cy="110" r="8" fill="#fff" stroke="#173c50" stroke-width="2.7"/>';
+ p+=line('M'+(neg?301:285)+' 110H370',q)+txt(378,115,'Q · '+q);
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Puerta '+name+' '+style+', salida '+q+'" font-family="system-ui" fill="#173c50">'+p+'</svg>';
+}
+function glLadder(name,v){
+ const n=v.length,branches=glBranches(name,n),W=520,H=Math.max(130,branches.length*65+32),ys=branches.map((_,i)=>45+i*65),mid=(ys[0]+ys.at(-1))/2,q=glEval(name,v),ends=[];
+ const line=(d,on,width=2.7)=>'<path d="'+d+'" stroke="'+glColor(on)+'" stroke-width="'+width+'" fill="none"/>';
+ let p='<path d="M20 14V'+(H-12)+'M500 14V'+(H-12)+'" stroke="#173c50" stroke-width="3" fill="none"/>'+line('M20 '+mid+'H47M47 '+ys[0]+'V'+ys.at(-1),true);
+ branches.forEach((branch,j)=>{
+  let state=true,x=47,y=ys[j];
+  branch.forEach(([i,neg],k)=>{
+   const c=75+k*78,pass=neg?!v[i]:!!v[i],after=state&&pass;
+   p+=line('M'+x+' '+y+'H'+c,state);
+   p+='<path d="M'+c+' '+(y-13)+'V'+(y+13)+'M'+(c+20)+' '+(y-13)+'V'+(y+13)+(neg?'M'+(c-4)+' '+(y+15)+'L'+(c+24)+' '+(y-15):'')+'" fill="none" stroke="'+glColor(after)+'" stroke-width="2.5"/>';
+   p+='<text x="'+(c+10)+'" y="'+(y-20)+'" text-anchor="middle" font-size="13">'+glLetters(n)[i]+' ('+v[i]+')</text>';state=after;x=c+20;
+  });
+  p+=line('M'+x+' '+y+'H415',state);ends.push(state);
+ });
+ // Each vertical collector segment is energized only if an active branch reaches it.
+ for(let j=0;j<ys.length-1;j++){
+  const a=ys[j],b=ys[j+1];
+  if(a<mid)p+=line('M415 '+a+'V'+Math.min(b,mid),ends.slice(0,j+1).some(Boolean));
+  if(b>mid)p+=line('M415 '+Math.max(a,mid)+'V'+b,ends.slice(j+1).some(Boolean));
+ }
+ p+=line('M415 '+mid+'H448M476 '+mid+'H500',q);
+ p+='<path d="M449 '+(mid-15)+'Q433 '+mid+' 449 '+(mid+15)+'M475 '+(mid-15)+'Q491 '+mid+' 475 '+(mid+15)+'" stroke="'+glColor(q)+'" stroke-width="2.7" fill="none"/><text x="462" y="'+(mid-22)+'" text-anchor="middle">Q ('+q+')</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Red KOP '+name+', salida '+q+'" font-family="system-ui" fill="#173c50" font-size="13">'+p+'</svg>';
+}
+const glExamples={
+ AND:{inputs:['Pieza_detectada','Posicion_correcta'],out:'Permiso_proceso',desc:'Autoriza el proceso cuando ambas condiciones se cumplen.'},
+ OR:{inputs:['Alarma_motor','Alarma_presion'],out:'Aviso_general',desc:'Activa una señal de aviso si cualquiera de las alarmas está presente.'},
+ NOT:{inputs:['Pieza_detectada'],out:'Sin_pieza',desc:'Indica que el sensor no detecta ninguna pieza.'},
+ NAND:{inputs:['Permiso_1','Permiso_2'],out:'Permisos_incompletos',desc:'Informa de que falta al menos uno de los permisos.'},
+ NOR:{inputs:['Alarma_motor','Alarma_presion'],out:'Sin_alarmas',desc:'Indica ausencia de ambas alarmas supervisadas.'},
+ XOR:{inputs:['Sensor_1','Sensor_2'],out:'Discrepancia',desc:'Detecta que las dos señales no coinciden.'},
+ XNOR:{inputs:['Sensor_1','Sensor_2'],out:'Coincidencia',desc:'Indica que ambas señales tienen el mismo estado.'}
+};
+function glWave(history,n){
+ const W=720,H=35+(n+1)*45,dx=610/Math.max(1,history.length),names=[...glLetters(n),'Q'];let p='';
+ history.forEach((_,i)=>{const x=85+i*dx;p+='<path d="M'+x+' 20V'+(H-8)+'" stroke="#dbe5e8" stroke-dasharray="3 4"/><text x="'+(x+dx/2)+'" y="13" text-anchor="middle" font-size="10">'+(i+1)+'</text>'});
+ names.forEach((name,j)=>{
+  const y=40+j*45,values=history.map(h=>h[j]);p+='<text x="12" y="'+(y+6)+'" font-weight="700">'+name+'</text><text x="61" y="'+(y-10)+'" font-size="10">1</text><text x="61" y="'+(y+12)+'" font-size="10">0</text><path d="M85 '+(y+9)+'H695" stroke="#b8cbd0" fill="none"/>';
+  let d='M85 '+(y+(values[0]?-12:9));values.forEach((v,i)=>{const xx=85+i*dx,yy=y+(v?-12:9);if(i)d+='V'+yy;d+='H'+(xx+dx)});p+='<path d="'+d+'" stroke="'+(name==='Q'?'#d18a24':'#008574')+'" stroke-width="2.6" fill="none" stroke-linejoin="round"/>';
+ });
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cronograma discreto de entradas y salida" fill="#173c50" font-family="system-ui" font-size="13">'+p+'</svg>';
+}
+function logic(el){
+ let name='AND',n=2,v=[1,0],view='ansi',history=[],timer=null,exercise=0,score=0,attempts=0,answered=false;
+ const $=id=>el.querySelector('#gl-'+id),options=glNames.map(k=>'<option value="'+k+'">'+k+'</option>').join('');
+ el.innerHTML='<div class="gl-lab"><section class="panel"><h2>Laboratorio de funciones lógicas</h2><p>Explora una función combinacional ideal y sus equivalencias en electrónica digital y TIA Portal.</p><div class="gatebuttons">'+glNames.map(k=>'<button type="button" data-gl-gate="'+k+'" aria-pressed="false">'+k+'</button>').join('')+'</div><div class="fieldrow"><div class="field"><label for="gl-count">Número de entradas</label><select id="gl-count"><option value="1">1 entrada (NOT)</option><option value="2">2 entradas</option><option value="3">3 entradas</option><option value="4">4 entradas</option></select></div><div class="field"><label for="gl-speed">Recorrido automático</label><select id="gl-speed"><option value="1000">1 s / combinación</option><option value="500">0,5 s / combinación</option><option value="2000">2 s / combinación</option></select></div></div><div id="gl-switches"></div><div id="gl-formula" class="formula"></div><p id="gl-desc"></p><div class="btnrow"><button id="gl-prev" class="btn secondary">Anterior</button><button id="gl-next" class="btn secondary">Siguiente</button><button id="gl-run" class="btn">Recorrer automáticamente</button><button id="gl-stop" class="btn secondary">Pausa</button></div></section>'+
+ '<div class="toolgrid"><section class="panel"><h2>Representación de la función</h2><div class="gatebuttons">'+[['ansi','ANSI'],['iec','IEC'],['kop','KOP'],['fbd','FBD'],['scl','SCL']].map(([k,l])=>'<button type="button" data-gl-view="'+k+'" aria-pressed="false">'+l+'</button>').join('')+'</div><div id="gl-diagram" class="gl-diagram"></div><p id="gl-diagram-note" class="small"></p></section><section class="panel"><h2>Tabla de verdad interactiva</h2><p class="small">Pulsa el número de una combinación para cargar su estado.</p><div id="gl-truth" class="tablewrap"></div><p id="gl-minterms" class="note"></p></section></div>'+
+ '<section class="panel"><h2>Cronograma de señales</h2><p class="small">Cada columna es un estado registrado al cambiar una entrada o recorrer la tabla. No representa tiempo de CPU ni retardos de propagación.</p><div id="gl-wave" class="gl-wave"></div><div class="btnrow"><button id="gl-wave-clear" class="btn secondary">Limpiar cronograma</button><button id="gl-wave-all" class="btn secondary">Registrar tabla completa</button></div></section>'+
+ '<section class="panel"><h2>Aplicación industrial · TIA Portal</h2><div id="gl-industry"></div><p class="note">Ejemplo didáctico de lógica funcional; no sustituye un circuito de seguridad ni un programa de seguridad certificado.</p><button id="gl-load-example" class="btn secondary">Cargar ejemplo con sus entradas</button></section>'+
+ '<section class="panel"><h2>Modo práctica</h2><div class="field"><label for="gl-practice-kind">Tipo de ejercicio</label><select id="gl-practice-kind"><option value="symbol">Identificar puerta ANSI</option><option value="truth">Completar tabla de verdad</option><option value="formula">Álgebra de Boole</option><option value="kop">Interpretar KOP</option><option value="fbd">Interpretar FBD</option><option value="scl">Interpretar SCL</option><option value="industry">Aplicación industrial</option></select></div><div id="gl-question"></div><div id="gl-answer"></div><div class="btnrow"><button id="gl-grade" class="btn">Comprobar</button><button id="gl-solution" class="btn secondary">Ver solución</button><button id="gl-new" class="btn secondary">Nuevo ejercicio</button></div><p id="gl-feedback" role="status"></p><p id="gl-score" class="small"></p><div id="gl-explanation"></div></section></div>';
+ const index=()=>v.reduce((a,b)=>a*2+b,0),record=()=>{history.push([...v,glEval(name,v)]);if(history.length>32)history.shift()};
+ function stop(){if(timer!==null){clearInterval(timer);timer=null}$('run').disabled=false;$('stop').disabled=true}
+ function render(recordState=true){
+  if(recordState)record();const q=glEval(name,v),letters=glLetters(n),rows=glRows(n),i=index();
+  $('count').value=String(n);Array.from($('count').options||[]).forEach(o=>o.disabled=name==='NOT'?o.value!=='1':o.value==='1');
+  el.querySelectorAll('[data-gl-gate]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.glGate===name)));
+  el.querySelectorAll('[data-gl-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.glView===view)));
+  $('switches').innerHTML='<div class="gl-switches">'+v.map((bit,j)=>'<div><span>Entrada '+letters[j]+'</span><button type="button" class="bit '+(bit?'on':'')+'" data-gl-bit="'+j+'" aria-pressed="'+!!bit+'">'+bit+'</button></div>').join('')+'<div class="gl-output"><span>Salida Q</span><strong class="bit '+(q?'on':'')+'" aria-live="polite">'+q+'</strong></div></div>';
+  el.querySelectorAll('[data-gl-bit]').forEach(b=>b.onclick=()=>{stop();v[+b.dataset.glBit]^=1;render();el.querySelector('[data-gl-bit="'+b.dataset.glBit+'"]')?.focus()});
+  $('formula').innerHTML=glFormula(name,n);$('desc').textContent=glDesc[name]+(n>2&&['XOR','XNOR'].includes(name)?' Se utiliza paridad, no la condición «exactamente una entrada».':'');
+  if(view==='scl'){$('diagram').innerHTML='<pre class="gl-code">'+glSCL(name,n)+'</pre><p>A, B, C, D y Q son variables locales BOOL (usa solo las necesarias).</p>';$('diagram-note').textContent='Ejemplo de expresión SCL; declara previamente las variables BOOL.'}
+  else{$('diagram').innerHTML=view==='kop'?glLadder(name,v):glSymbol(name,v,view);$('diagram-note').textContent=view==='kop'?'Verde: camino lógico activo desde la izquierda. Los contactos negados evalúan el estado 0. No representa cableado físico.':n>2&&['XOR','XNOR'].includes(name)?'Cascada de XOR de dos entradas: calcula la paridad. XNOR añade una negación final.':view==='fbd'?'Representación conceptual del bloque lógico; el círculo indica negación de salida.':'Verde: nivel lógico 1. Gris: nivel lógico 0. El círculo de salida representa negación.'}
+  $('truth').innerHTML='<table class="gl-truth"><thead><tr><th>m</th>'+letters.map(x=>'<th>'+x+'</th>').join('')+'<th>Q</th></tr></thead><tbody>'+rows.map((bits,j)=>'<tr class="'+(j===i?'current ':'')+(glEval(name,bits)?'gl-true':'')+'"><td><button type="button" data-gl-row="'+j+'" aria-pressed="'+(j===i)+'">'+j+'</button></td>'+bits.map(b=>'<td>'+b+'</td>').join('')+'<td><b>'+glEval(name,bits)+'</b></td></tr>').join('')+'</tbody></table>';
+  el.querySelectorAll('[data-gl-row]').forEach(b=>b.onclick=()=>{stop();v=rows[+b.dataset.glRow].slice();render();el.querySelector('[data-gl-row="'+b.dataset.glRow+'"]')?.focus()});
+  $('minterms').textContent='Salida activa en m('+rows.map((bits,j)=>glEval(name,bits)?j:null).filter(j=>j!==null).join(', ')+'). '+rows.filter(bits=>glEval(name,bits)).length+' de '+rows.length+' combinaciones.';
+  $('wave').innerHTML=glWave(history.length?history:[[...v,q]],n);
+  const ex=glExamples[name],en=ex.inputs.length;
+  $('industry').innerHTML='<p>'+ex.desc+'</p><div class="tablewrap"><table><thead><tr><th>Variable</th><th>Dirección Siemens</th><th>Tipo</th></tr></thead><tbody>'+ex.inputs.map((s,j)=>'<tr><td>'+s+'</td><td class="mono">%I0.'+j+'</td><td>BOOL</td></tr>').join('')+'<tr><td>'+ex.out+'</td><td class="mono">%Q0.0</td><td>BOOL</td></tr></tbody></table></div><pre class="gl-code">'+glSCL(name,en,true)+'</pre><p class="small">Ejemplo con '+en+' entrada'+(en===1?'':'s')+'; las direcciones son ilustrativas y dependen de la configuración de hardware.</p>';
+ }
+ function setGate(k){stop();name=k;n=k==='NOT'?1:Math.max(2,n);v=Array.from({length:n},(_,i)=>v[i]||0);history=[];render()}
+ function step(d){const rows=glRows(n);v=rows[(index()+d+rows.length)%rows.length].slice();render()}
+ el.querySelectorAll('[data-gl-gate]').forEach(b=>b.onclick=()=>setGate(b.dataset.glGate));el.querySelectorAll('[data-gl-view]').forEach(b=>b.onclick=()=>{view=b.dataset.glView;render(false)});
+ $('count').onchange=()=>{stop();n=name==='NOT'?1:Math.max(2,+$('count').value);v=Array.from({length:n},(_,i)=>v[i]||0);history=[];render()};
+ $('prev').onclick=()=>{stop();step(-1)};$('next').onclick=()=>{stop();step(1)};
+ $('run').onclick=()=>{stop();$('run').disabled=true;$('stop').disabled=false;timer=setInterval(()=>{if(!el.isConnected||!$('truth')){clearInterval(timer);timer=null;return}step(1)},+$('speed').value)};
+ $('stop').onclick=stop;$('speed').onchange=()=>{if(timer!==null)$('run').onclick()};
+ $('wave-clear').onclick=()=>{history=[];render()};$('wave-all').onclick=()=>{stop();history=glRows(n).map(bits=>[...bits,glEval(name,bits)]);v=glRows(n).at(-1);render(false)};
+ $('load-example').onclick=()=>{stop();n=glExamples[name].inputs.length;v=Array(n).fill(0);history=[];render()};
+ let task;
+ function newExercise(){answered=false;const kind=$('practice-kind').value,g=glNames[Math.floor(Math.random()*glNames.length)],size=g==='NOT'?1:2,bits=glRows(size)[Math.floor(Math.random()*2**size)],q=glEval(g,bits);task={kind,g,size,bits,q};
+  const select='<div class="field"><label for="gl-response">Función lógica</label><select id="gl-response"><option value="">Selecciona una función</option>'+options+'</select></div>';
+  let question='',answer=select;
+  if(kind==='symbol'){question='<p>¿Qué puerta representa este símbolo?</p>'+glSymbol(g,Array(size).fill(0),'ansi').replace(/ · [01]/g,'').replace(/aria-label="[^"]*"/,'aria-label="Símbolo para identificar"'); /* remove signal labels and neutralize state colors below */question=question.replaceAll('#008574','#8c9da6')}
+  if(kind==='truth'){question='<p>Completa las salidas de la función <strong>'+g+'</strong>.</p>';answer='<div class="tablewrap"><table><thead><tr>'+glLetters(size).map(x=>'<th>'+x+'</th>').join('')+'<th>Q</th></tr></thead><tbody>'+glRows(size).map((r,i)=>'<tr>'+r.map(b=>'<td>'+b+'</td>').join('')+'<td><select id="gl-ans-'+i+'" aria-label="Salida combinación '+i+'"><option value="">—</option><option value="0">0</option><option value="1">1</option></select></td></tr>').join('')+'</tbody></table></div>'}
+  if(kind==='formula')question='<p>Identifica la función correspondiente a esta expresión:</p><div class="formula">'+glFormula(g,size)+'</div>';
+  if(kind==='kop'||kind==='fbd'){question='<p>Con '+glLetters(size).map((x,i)=>x+' = '+bits[i]).join(', ')+', ¿cuánto vale Q?</p>'+(kind==='kop'?glLadder(g,bits):glSymbol(g,bits,'fbd')).replace(/Q (?:· |\()[01]\)?/g,'Q').replace(/aria-label="[^"]*"/,'aria-label="Diagrama del ejercicio"').replaceAll('#008574','#8c9da6');answer='<div class="field"><label for="gl-response">Salida Q</label><select id="gl-response"><option value="">Selecciona</option><option value="0">0</option><option value="1">1</option></select></div>'}
+  if(kind==='scl')question='<p>Identifica la función implementada:</p><pre class="gl-code">'+glSCL(g,size)+'</pre>';
+  if(kind==='industry')question='<p>¿Qué función corresponde a este comportamiento?</p><p>'+glExamples[g].desc+'</p>';
+  $('question').innerHTML=question;$('answer').innerHTML=answer;$('feedback').textContent='';$('explanation').innerHTML='';$('score').textContent='Aciertos: '+score+' / '+attempts;
+ }
+ function grade(reveal){if(answered)return;let ok=false;if(task.kind==='truth'){const rows=glRows(task.size),a=rows.map((_,i)=>$('ans-'+i).value);if(!reveal&&a.some(v=>v==='')){$('feedback').textContent='Completa todas las filas.';return}ok=!reveal&&rows.every((r,i)=>+a[i]===glEval(task.g,r))}else{const response=$('response').value;if(!reveal&&!response){$('feedback').textContent='Selecciona una respuesta.';return}ok=!reveal&&response===(['kop','fbd'].includes(task.kind)?String(task.q):task.g)}
+  attempts++;if(ok)score++;answered=true;$('feedback').textContent=ok?'Correcto.':reveal?'Solución.':'Incorrecto.';$('score').textContent='Aciertos: '+score+' / '+attempts;$('explanation').innerHTML='<div class="note"><strong>'+task.g+'</strong> · '+glDesc[task.g]+'<div class="formula">'+glFormula(task.g,task.size)+'</div>'+(task.kind==='truth'?'Salidas en orden: '+glRows(task.size).map(r=>glEval(task.g,r)).join(', '):['kop','fbd'].includes(task.kind)?'Q = '+task.q:'')+'</div>';
+ }
+ $('practice-kind').onchange=newExercise;$('new').onclick=newExercise;$('grade').onclick=()=>grade(false);$('solution').onclick=()=>grade(true);$('practice-kind').value='symbol';$('speed').value='1000';stop();render();newExercise();
+}
+
 const themebutton=document.querySelector('#themebutton');function syncTheme(){const dark=document.documentElement.dataset.theme==='dark';themebutton.innerHTML=ico(dark?'sun':'moon');themebutton.setAttribute('aria-label',dark?'Activar tema claro':'Activar tema oscuro');themebutton.title=themebutton.getAttribute('aria-label');themebutton.setAttribute('aria-pressed',String(dark))}themebutton.onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('arilab.theme',document.documentElement.dataset.theme)}catch{}syncTheme()};syncTheme();document.querySelector('#globalsearch').innerHTML=ico('search');document.querySelector('#globalsearch').onclick=()=>{libraryQuery='';libraryModule='all';libraryKind='all';if(route()==='biblioteca'){libraryPage();document.querySelector('#searchtools').focus()}else{location.hash='biblioteca';requestAnimationFrame(()=>document.querySelector('#searchtools')?.focus())}};window.addEventListener('hashchange',navigate);navigate();

@@ -227,3 +227,26 @@ body{background:var(--bg);color:var(--ink)}
 #s7-impact .note{overflow-wrap:anywhere}
 @media(max-width:850px){.s7-form{grid-template-columns:repeat(2,minmax(0,1fr))}.s7-info,.s7-watch{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.s7-form{grid-template-columns:minmax(0,1fr)}.s7-info>div,.s7-watch>div{padding:9px}.s7-memory table{font-size:12px}}
+
+
+/* Revisión 03 · laboratorio de lógica combinacional */
+.gl-lab{color:#172d3a}
+.gl-neg{display:inline-block;text-decoration-line:overline;text-decoration-thickness:1.6px;text-decoration-skip-ink:none}
+.gl-lab .formula{line-height:2;font-size:clamp(19px,2.4vw,27px);overflow-wrap:anywhere}
+.gl-switches{display:flex;flex-wrap:wrap;gap:12px;margin:17px 0}
+.gl-switches>div{display:grid;justify-items:center;gap:8px;min-width:76px;padding:12px;background:#f2f7f7;border:1px solid #d5e2e4;border-radius:10px;font-size:12px;font-weight:650}
+.gl-switches .bit{display:grid;place-items:center;min-width:46px;min-height:44px;font-size:19px}
+.gl-switches .gl-output{background:#e4f3ef;border-color:#96ccc2}
+.gl-diagram,.gl-wave{background:#f9fbfc;border:1px solid #dce5e8;border-radius:9px;padding:10px;overflow:auto}
+.gl-diagram svg,.gl-wave svg,#gl-question svg{display:block;width:100%;height:auto}
+.gl-diagram svg{min-width:300px;max-width:680px;margin:auto}
+.gl-wave svg{min-width:480px}
+#gl-question svg{max-width:450px;margin:10px auto}
+.gl-truth td,.gl-truth th{text-align:center}
+.gl-truth button{border:1px solid #c5d5d9;background:#fff;color:#173c50;border-radius:5px;padding:5px 10px;cursor:pointer;font:650 13px system-ui}
+.gl-truth button[aria-pressed=true]{background:#007c72;color:#fff;border-color:#007c72}
+.gl-truth .gl-true td:last-child{color:#007c72;background:#e7f4ed}
+.gl-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#173c50;color:#d9f6ec;padding:16px;border-radius:8px;font:14px/1.6 ui-monospace,monospace}
+.gl-lab button:disabled{opacity:.5;cursor:default}
+#gl-answer select{max-width:100%}
+@media(max-width:620px){.gl-switches{gap:7px}.gl-switches>div{min-width:60px;padding:8px}.gl-lab .gatebuttons{gap:4px}.gl-lab .gatebuttons button{padding:7px 9px}.gl-diagram{padding:5px}}
