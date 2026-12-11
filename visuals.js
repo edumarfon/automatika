@@ -78,3 +78,71 @@ return `<svg class="industrial-hero" viewBox="0 0 560 342" xmlns="http://www.w3.
 <g font-family="ui-monospace,monospace" font-size="9" fill="#a7d2d3" letter-spacing="1"><text x="25" y="200">E/S</text><text x="441" y="306">SECUENCIA</text></g>
 </svg>`;
 }
+
+
+/* v0.12 — biblioteca de iconos reutilizables para recursos y asignaturas.
+ * Las miniaturas son ilustraciones, no símbolos normativos ni circuitos ejecutables. */
+const iconShapes = Object.freeze({
+  motor:'<path d="M25 35h10v30H25zM35 28h48v44H35zM83 36h13v28H83zM96 45h18v10H96z" fill="#cfe4e6"/><path d="M43 32v36m9-36v36m9-36v36m9-36v36" stroke="#168f8a"/><path d="M43 72v7h37v-7M47 28V18h24v10" fill="#f3bd56"/><ellipse cx="35" cy="50" rx="8" ry="22" fill="#80c7c6"/>',
+  logic:'<rect x="44" y="23" width="39" height="54" rx="4" fill="#d4eeec"/><path d="M18 36h26m-26 28h26m39-14h26"/><text x="64" y="59" text-anchor="middle" font-size="26" fill="#173c50" stroke="none">&amp;</text><circle cx="18" cy="36" r="4" fill="#eeb953"/><circle cx="18" cy="64" r="4" fill="#eeb953"/>',
+  karnaugh:'<rect x="30" y="18" width="68" height="64" rx="3" fill="#fff"/><path d="M47 18v64m17-64v64m17-64v64M30 34h68M30 50h68M30 66h68"/><rect x="32" y="20" width="30" height="28" rx="6" fill="#76d5cb" fill-opacity=".72" stroke="#008d88"/><g fill="#173c50" stroke="none" font-size="12" font-family="monospace" text-anchor="middle"><text x="39" y="30">1</text><text x="55" y="30">1</text><text x="39" y="45">1</text><text x="55" y="45">1</text><text x="72" y="61">0</text><text x="89" y="77">0</text></g>',
+  bits:'<rect x="13" y="30" width="102" height="40" rx="5" fill="#f7fcfc"/><g fill="#8bd9cf"><rect x="18" y="36" width="20" height="28" rx="3"/><rect x="66" y="36" width="20" height="28" rx="3"/></g><g fill="#173c50" stroke="none" font-family="monospace" font-size="19" text-anchor="middle"><text x="28" y="57">1</text><text x="52" y="57">0</text><text x="76" y="57">1</text><text x="100" y="57">0</text></g>',
+  mux:'<path d="M43 17 85 34v32L43 83z" fill="#bce9e4"/><path d="M17 28h26m-26 15h26m-26 15h26m-26 15h26m42-23h25M62 75v14"/><path d="M43 43l42 7" stroke="#008c87" stroke-width="4"/><circle cx="17" cy="43" r="4" fill="#f4b746"/>',
+  display:'<rect x="37" y="10" width="54" height="80" rx="8" fill="#173c50"/><g stroke="#75ead8" stroke-width="6"><path d="M51 24h26M51 50h26M51 76h26M47 29v15M81 29v15M47 56v15M81 56v15"/></g>',
+  memory:'<rect x="35" y="19" width="58" height="62" rx="7" fill="#163c50"/><rect x="45" y="29" width="38" height="42" rx="3" fill="#a5e5dd"/><path d="M22 30h13m-13 13h13m-13 14h13m-13 13h13m58-40h13m-13 13h13m-13 14h13m-13 13h13M52 39h24M52 50h24M52 61h17" stroke="#078b88"/>',
+  timer:'<circle cx="64" cy="54" r="29" fill="#e5f4f3"/><path d="M64 54V35m0 19 14 9M56 16h16m-8 0v9m24 7 6-6" fill="none"/><circle cx="64" cy="54" r="4" fill="#f4b746"/>',
+  counter:'<rect x="21" y="24" width="86" height="52" rx="8" fill="#173c50"/><rect x="29" y="32" width="70" height="36" rx="3" fill="#ccf0e9"/><text x="64" y="58" text-anchor="middle" font-size="24" font-family="monospace" fill="#173c50" stroke="none">024</text>',
+  kop:'<path d="M19 18v64m90-64v64M19 40h23m12 0h19m18 0h18M42 31v18m12-18v18M73 31q-9 9 0 18m18-18q9 9 0 18M19 68h23m12 0h55M42 59v18m12-18v18" fill="none"/><path d="M19 40h23m12 0h19" stroke="#008d88" stroke-width="4"/>',
+  fbd:'<rect x="15" y="19" width="37" height="27" rx="3" fill="#c5eae5"/><rect x="15" y="55" width="37" height="27" rx="3" fill="#d6e8ed"/><rect x="77" y="32" width="36" height="35" rx="3" fill="#f5d38c"/><path d="M52 32h12v10h13M52 68h12V56h13" fill="none"/><path d="M26 32h15m-8-7v14M26 68h15m62-25H87m0 11h16" fill="none"/>',
+  grafcet:'<rect x="47" y="12" width="34" height="23" fill="#d6eeeb"/><rect x="51" y="16" width="26" height="15" fill="none"/><path d="M64 35v17m-11-8h22M64 75v13"/><rect x="47" y="52" width="34" height="23" fill="#f4d18c"/><path d="M81 63h15V28H81" fill="none" stroke="#008d88"/>',
+  network:'<rect x="44" y="15" width="40" height="25" rx="4" fill="#bce8e3"/><rect x="14" y="65" width="40" height="23" rx="4" fill="#e9f4f4"/><rect x="74" y="65" width="40" height="23" rx="4" fill="#e9f4f4"/><path d="M64 40v14H34v11m30-11h30v11"/><circle cx="64" cy="54" r="5" fill="#f4b746"/>',
+  calculator:'<rect x="37" y="9" width="54" height="82" rx="6" fill="#d4e9e9"/><rect x="44" y="16" width="40" height="17" rx="3" fill="#173c50"/><g fill="#f8ffff"><rect x="44" y="40" width="10" height="10" rx="2"/><rect x="59" y="40" width="10" height="10" rx="2"/><rect x="74" y="40" width="10" height="10" rx="2"/><rect x="44" y="55" width="10" height="10" rx="2"/><rect x="59" y="55" width="10" height="10" rx="2"/><rect x="44" y="70" width="25" height="10" rx="2"/><rect x="74" y="55" width="10" height="25" rx="2" fill="#f4b746"/></g>',
+  wave:'<path d="M15 50h98M28 14v72" opacity=".55"/><path d="M15 50C27 50 30 20 44 20S61 80 75 80 92 20 106 20" fill="none" stroke="#008d88" stroke-width="4"/>',
+  scope:'<rect x="15" y="18" width="98" height="64" rx="7" fill="#173c50"/><rect x="23" y="27" width="64" height="46" rx="3" fill="#e3f2ef"/><path d="M24 50h62M45 28v44M66 28v44" opacity=".25"/><path d="M25 51h9l8-14 12 27 10-19 8 7h14" fill="none" stroke="#008d88" stroke-width="3"/><circle cx="100" cy="38" r="5" fill="#f4b746"/><circle cx="100" cy="59" r="5" fill="#a5e5dd"/>',
+  resistor:'<path d="M10 50h26m56 0h26" fill="none"/><rect x="36" y="37" width="56" height="26" rx="10" fill="#f0d7a4"/><path d="M47 39v22m10-22v22m12-22v22m13-22v22" stroke-width="5" stroke="#168f8a"/>',
+  capacitor:'<path d="M13 50h43m16 0h43M56 25v50m16-50v50" fill="none" stroke-width="5"/><path d="M40 22h48" stroke="#008d88" stroke-width="2"/><path d="m44 18-4 4 4 4m40-8 4 4-4 4" fill="none" stroke="#008d88"/>',
+  coil:'<path d="M12 57h22q-9-33 10-33t10 33q-9-33 10-33t10 33q-9-33 10-33t10 33h22" fill="none" stroke="#008d88" stroke-width="4"/><path d="M31 70h66m-66 8h66" stroke="#173c50"/>',
+  diode:'<path d="M14 50h27m43 0h30M84 28v44" fill="none" stroke-width="4"/><path d="M41 29 82 50 41 71z" fill="#a5e1d9"/>',
+  transistor:'<circle cx="64" cy="50" r="31" fill="#dfefee"/><path d="M15 50h34m0-18v36m0-13 31 22m-31-32 31-22m0 0v-9m0 63v9m-8-20 8 11-13-3" fill="none" stroke-width="3"/>',
+  pwm:'<path d="M14 76h100M18 17v59" opacity=".5"/><path d="M18 66h12V28h19v38h13V28h25v38h12V28h13" fill="none" stroke="#008d88" stroke-width="4"/>',
+  transformer:'<path d="M12 25h23m-23 50h23m58-50h23m-23 50h23M35 25q-23 8 0 16q-23 9 0 17q-23 8 0 17M93 25q23 8 0 16q23 9 0 17q23 8 0 17" fill="none" stroke-width="3"/><path d="M58 18v64m12-64v64" stroke="#008d88" stroke-width="4"/>',
+  power:'<path d="M20 78h87V24z" fill="#f6d590"/><path d="M20 78 107 24M35 78a15 15 0 0 0-5-10" fill="none" stroke="#008d88" stroke-width="3"/><g fill="#173c50" stroke="none" font-family="system-ui" font-size="13"><text x="57" y="92">P</text><text x="114" y="55">Q</text><text x="50" y="42">S</text></g>',
+  pid:'<path d="M18 17v65h96M18 37h96" fill="none" opacity=".5" stroke-dasharray="4 3"/><path d="M18 79C42 79 32 19 59 29S76 43 90 37 104 37 114 37" fill="none" stroke="#008d88" stroke-width="4"/>',
+  valve:'<rect x="24" y="28" width="80" height="44" fill="#e8f4f2"/><path d="M64 28v44M34 61l20-22m-8 0h8v8M74 39l20 22m-8 0h8v-8M44 28V14m40 14V14M44 72v14m40-14v14" fill="none"/><path d="M14 50h10m80 0h10" stroke="#f4b746" stroke-width="4"/>',
+  pump:'<circle cx="64" cy="50" r="29" fill="#c1e7e5"/><path d="M64 79v10m0-68V11M36 50h-16m72 0h16" fill="none"/><path d="m64 27 13 22H51z" fill="#008d88"/><circle cx="64" cy="64" r="4" fill="#f4b746"/>',
+  contactor:'<rect x="29" y="15" width="70" height="72" rx="5" fill="#e5f1f0"/><rect x="39" y="35" width="50" height="30" rx="4" fill="#174052"/><path d="M43 21v10m21-10v10m21-10v10M43 70v11m21-11v11m21-11v11"/><rect x="48" y="42" width="32" height="15" rx="3" fill="#70d7cc"/>',
+  conveyor:'<path d="M20 62h88v14H20zM29 76v12m69-12v12" fill="#b9d7d9"/><circle cx="28" cy="69" r="4" fill="#173c50"/><circle cx="100" cy="69" r="4" fill="#173c50"/><rect x="32" y="37" width="23" height="25" rx="2" fill="#f4c76d"/><rect x="70" y="37" width="23" height="25" rx="2" fill="#93d8cf"/><path d="M28 26h70m-8-7 8 7-8 7" fill="none" stroke="#008d88"/>',
+  ruler:'<path d="m22 72 69-51 15 19-69 51z" fill="#f5d18c"/><path d="m33 64 6 8m5-16 5 7m5-15 6 8m4-16 5 7m6-15 6 8m4-15 6 7" fill="none"/>',
+  book:'<path d="M64 28Q43 17 19 22v53q25-4 45 8 20-12 45-8V22Q85 17 64 28z" fill="#f7fcfc"/><path d="M64 28v55M29 36h24m-24 10h24m-24 10h18m28-20h24m-24 10h24m-24 10h18" stroke="#008d88"/>',
+  checklist:'<rect x="36" y="17" width="56" height="70" rx="5" fill="#f6fcfb"/><rect x="52" y="11" width="24" height="13" rx="3" fill="#f5ca74"/><path d="m45 38 4 4 8-9m-12 24 4 4 8-9m-12 24 4 4 8-9" fill="none" stroke="#008d88"/><path d="M64 38h18M64 57h18M64 76h18"/>'
+});
+const iconGroups = {
+ logic:'logica combinacion boole demorgan puertas',karnaugh:'karnaugh',bits:'numeracion signo bcd gray ascii registro desplazamiento bits',mux:'mux demux codificador decodificador',display:'display',memory:'memoria biestables fc-fb ciclo',timer:'temporizadores flancos',counter:'contadores',kop:'kop kop-avanzado',fbd:'fbd',grafcet:'grafcet grafcet-avanzado gemma',network:'modbus io',calculator:'sumadores comparadores comparacion matematicas escalado adc-dac complejos',wave:'trifasica armonicos',scope:'osciloscopio',resistor:'ohm circuitos caida caida-tension',capacitor:'transitorios compensacion filtros rectificador-filtro',coil:'resonancia',diode:'diodos rectificador',transistor:'mosfet-igbt puente-h buck boost buck-boost',pwm:'pwm spwm',transformer:'transformador',motor:'motor motores estrella-triangulo variador campo-giratorio curvas-motor',power:'potencias triangulo',pid:'pid',valve:'valvulas',pump:'hidraulica',contactor:'autorretencion inversion',conveyor:'cinta',ruler:'escalas tolerancias',book:'formulario simbolos',checklist:'ejercicios materiales proyectos'
+};
+const resourceIconKeys = Object.freeze(Object.fromEntries(Object.entries(iconGroups).flatMap(([k,ids])=>ids.split(' ').map(id=>[id,k]))));
+function editorialIcon(body, color='#e5f2f1', square=true){
+ return '<svg class="technical-icon editorial-icon" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect x="3" y="3" width="122" height="122" rx="25" fill="'+color+'"/><g transform="translate(0 14)" stroke="#163b4e" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'+body+'</g></svg>';
+}
+const subjectColors={ssp:'#e1f3ef',potencia:'#fcf1da',senh:'#e5effa',documentacion:'#eee7f6'};
+function editorialSubject(id){return editorialIcon(id==='potencia'?iconShapes.motor:subjectArtwork[id],subjectColors[id]||'#e5f2f1');}
+function resourceIllustration(t,s){
+ const key=resourceIconKeys[t.id.split('/').pop()];
+ if(t.id.endsWith('/cilindro'))return editorialSubject('senh');
+ return key?editorialIcon(iconShapes[key],subjectColors[s.id]):editorialSubject(s.id);
+}
+function editorialHero(){
+ // Reutiliza la geometría industrial, sin paneles flotantes ni texto incrustado.
+ let svg=industrialHero();
+ const start=svg.indexOf('<!-- Tarjeta PLC -->');
+ if(start<0)return svg;
+ svg=svg.slice(0,start)+'</svg>';
+ svg=svg.replace(/<rect x="8" y="7" width="544" height="328"[^>]*\/>/,'<ellipse cx="283" cy="181" rx="263" ry="149" fill="#d8eeea"/>')
+ .replace(/<ellipse cx="288" cy="174"[^>]*\/>/,'<ellipse cx="288" cy="174" rx="248" ry="155" fill="#b5e0d9" opacity=".33"/>')
+ .replace(/<g fill="none" stroke="#65c8c0"[\s\S]*?<\/g>/,'')
+ .replace(/<g fill="#79e3d3">[\s\S]*?<\/g>/,'')
+ .replace('viewBox="0 0 560 342"','viewBox="42 35 480 306"')
+ .replace('#416778','#a8c9cd').replace('#214554','#6d979f')
+ .replace('fill="#0d2735" opacity=".55"','fill="#173c50" opacity=".12"')
+ .replace('fill="#183848"','fill="#6a929c"').replace('fill="#102e3e"','fill="#416a78"');
+ return svg;
+}
