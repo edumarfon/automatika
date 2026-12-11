@@ -1,3 +1,24 @@
+# Automatika v0.13 — Laboratorios especializados
+
+El catálogo visible pasa de 85 herramientas a 38 laboratorios y recursos principales (SSP: 17; Potencia: 13; SENH: 4; Documentación: 4). La estructura interna contiene 86 apartados accesibles, incluyendo tres accesos al mismo gestor de proyectos. El mapa de memoria antiguo queda sustituido por el laboratorio Siemens S7; los otros 84 módulos de trabajo permanecen disponibles.
+
+- Navegación interna por apartados, con enlaces directos que se pueden compartir.
+- Las 85 rutas históricas y los bloques antiguos se resuelven al nuevo laboratorio o apartado.
+- Los favoritos y recursos recientes se migran al identificador del laboratorio y se eliminan duplicados.
+- El buscador incluye los nombres y descripciones de los apartados; cuando hay una coincidencia inequívoca, enlaza directamente al apartado.
+- La gestión de proyectos es accesible desde KOP, FBD y GRAFCET; estrella-triángulo pertenece a automatismos cableados, con un acceso desde el motor asíncrono.
+- Se preservan las mejoras de las revisiones 01, 02 y 03.
+
+## Alcance de esta fase
+
+La v0.13 consolida navegación y organización, no constituye todavía una fusión completa de los modelos matemáticos o de los editores. Se monta un apartado a la vez; al cambiar de apartado se reinician los estados temporales, y las funciones de persistencia existentes siguen utilizando sus claves originales. La revisión técnica posterior unificará controles, cálculos, notación, contenidos repetidos y transferencia de parámetros cuando sea útil. Los bancos y formularios conservan por ahora sus temas actuales.
+
+## Verificación
+
+Se ha ejecutado el código JavaScript real con un DOM simulado: portada, las cuatro asignaturas, bloques, biblioteca, búsqueda, migración de favoritos, resolución de 85/85 rutas históricas y selección de 86/86 apartados (en estas últimas pruebas se sustituyó el motor de cada herramienta por un marcador para verificar el enrutado). No equivale a una prueba individual de los simuladores ni a una revisión visual real.
+
+---
+
 # Automatika v0.12.3 — Revisión 03: funciones lógicas
 
 - ANSI como representación predeterminada, alternancia IEC/KOP/FBD/SCL y negación algebraica con barra superior.
