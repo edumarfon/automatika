@@ -279,3 +279,9 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme=dark] .lab-tab.active .lab-tab-index{color:#b1f1df}
 :root[data-theme=dark] .lab-crosslink{background:#20323f;border-color:#3b5361}
 @media(max-width:620px){.lab-navigation-head{padding:14px 12px 10px}.lab-navigation-head h2{font-size:17px}.lab-tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;gap:6px}.lab-tab{font-size:12px;min-height:54px;padding:8px;gap:6px}.lab-part-intro{padding:12px}.lab-part-intro h3{font-size:15px}.lab-count{font-size:11px;padding:5px 8px}}
+
+/* Notación algebraica: cada negación tiene su propia barra, incluso NOT NOT A. */
+.ari-neg{display:inline-block;text-decoration:none;border-top:1.5px solid currentColor;padding-top:.12em;line-height:1.08;vertical-align:baseline}
+.ari-neg .ari-neg{padding-top:.12em}
+#ksolution .formula,#dgLawOut .formula,#dgBoolOut .formula,#dgOut .formula{line-height:2;overflow-wrap:anywhere}
+#kgroups button .ari-neg{margin:0}
