@@ -1,3 +1,12 @@
+# Automatika v0.13.2 — Editor combinacional ANSI
+
+- El editor de circuitos sustituye los bloques genéricos por símbolos ANSI vectoriales para AND, OR, NOT, NAND, NOR, XOR y XNOR.
+- Distribución por niveles de dependencia, conexiones ortogonales, puntos de derivación, estados de señal y salida Q identificada. Se muestran únicamente las entradas utilizadas en el esquema; los controles conservan las cuatro entradas y constantes disponibles.
+- Fondo de cuadrícula, contraste y tema oscuro. Se conserva la edición por selectores, las tablas de verdad y la evaluación lógica.
+- Verificación de generación SVG de las siete puertas, una cadena de ocho y un circuito ramificado; pendiente validación visual y de trazado en navegador real.
+
+---
+
 # Automatika v0.13.1 — Notación algebraica
 
 - Barras superiores para las negaciones individuales, agrupadas y dobles en Karnaugh, Álgebra de Boole y De Morgan. Se aplica también a los términos de las agrupaciones y a la tabla de resultados de Karnaugh.
