@@ -1,3 +1,10 @@
+# Automatika v0.13.7 — Visualización PID
+
+- Respuesta del proceso (PV verde y SP azul discontinuo) y acción de control (CV naranja) en gráficos separados, con ejes temporales alineados y marcador de perturbación. Leyendas y contraste en modo oscuro.
+- Se conserva el modelo matemático original, sus parámetros, la saturación y la integración condicional. Cinco casos de regresión numérica y generación gráfica superados; pendiente revisión visual en navegador real.
+
+---
+
 # Automatika v0.13.6 — Identidad visual en alta resolución
 
 - Portada original WebP de 2048 × 1536 píxeles, sin recompresión ni reducción. Los cuatro iconos originales de asignatura (2048 × 2048) se incorporan a las tarjetas, cabeceras y navegación. Se ajusta visualmente el margen blanco mediante CSS, sin modificar los archivos originales.
