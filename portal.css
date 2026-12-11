@@ -403,3 +403,8 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme=dark] .pg-palette{background:#20323f;color:#e3edf2;border-color:#415864}
 :root[data-theme=dark] .pg-component{background:#293e4b;color:#e3edf2;border-color:#415864}
 @media(max-width:700px){.pg-layout{grid-template-columns:1fr}#pgPalette{grid-template-columns:repeat(auto-fit,minmax(55px,1fr))}.pg-palette>.btn{width:auto;margin:3px}.pg-canvas{max-height:490px}}
+
+/* Portada industrial facilitada por el autor. */
+.editorial-hero .hero-cover{display:block;width:100%;height:auto;max-width:480px;max-height:380px;object-fit:contain;border-radius:12px}
+:root[data-theme=dark] .editorial-hero .hero-cover{border:1px solid var(--line)}
+@media(max-width:620px){.editorial-hero .hero-visual{max-height:none;min-height:0;padding:12px 0 0}.editorial-hero .hero-cover{max-width:340px;max-height:255px}}

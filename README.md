@@ -1,3 +1,11 @@
+# Automatika v0.13.5 — Portada industrial y revisión
+
+- Nueva imagen de portada facilitada por el autor, conservando su composición. WebP de 480 × 360 px optimizado para el hero (10 236 bytes), con tamaño adaptable y texto alternativo. No es el archivo original a máxima resolución.
+- GRAFCET gráfico: pendiente de revisión específica por problemas observados por el usuario; no se modifica en esta versión.
+- Revisión inicial de circuitos combinacionales: 512/512 casos del modelo de codificador (normal/prioritario), 28/28 casos de selección MUX/DEMUX con entradas iniciales y diferentes números de canales. Los otros apartados requieren pruebas funcionales y visuales adicionales. Se propone unificar la representación de señales, añadir selectores de bits, habilitación y casos de uso industrial.
+
+---
+
 # Automatika v0.13.4 — Editores gráficos PLC
 
 - KOP: redes gráficas seleccionables, paleta de contactos e instrucciones y edición mediante inspector; ejecución por ciclos y continua.
