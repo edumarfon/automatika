@@ -1,3 +1,17 @@
+# Automatika v0.12 — Portal editorial
+
+- Portada clara con ilustración isométrica vectorial de célula industrial (robot, cinta y armario de control).
+- Navegación simplificada: Inicio, Asignaturas, Herramientas, Biblioteca técnica y Acerca de.
+- Búsqueda instantánea en portada, tarjetas de asignaturas compactas, 32 motivos vectoriales reutilizables para las 85 herramientas y colores por módulo.
+- Laboratorios destacados, selección del laboratorio PLC, recursos de consulta, favoritos y actividad reciente. Nuevos accesos al historial y al formulario de incidencias de GitHub (requiere cuenta); pantalla completa cuando el navegador la admite.
+- Se preservan las rutas hash previas, las claves locales, el logotipo, favicon y los siete módulos de simulación. No se declaran herramientas validadas individualmente.
+- Diseño adaptable a móvil y tema oscuro. Familias tipográficas Manrope/Inter si están instaladas; alternativa de sistema sin dependencia externa.
+
+## Comprobaciones de v0.12
+Sintaxis JavaScript comprobada. Ejecución con DOM simulado: 85 identificadores únicos, 85 funciones de renderizado existentes, 4 asignaturas, 85 recursos con iconos asignados, búsqueda de Karnaugh y navegación por portada, asignaturas, bloques, biblioteca y acerca de. Pendiente de comprobación visual en navegador real y pruebas funcionales de cada simulador.
+
+---
+
 # Automatika v0.11.1 — Actualización visual
 
 - Nueva ilustración vectorial de célula industrial en portada.
