@@ -495,3 +495,8 @@ body{background:var(--bg);color:var(--ink)}
 .ar-shape{fill:var(--ar-body);stroke:var(--ar-ink);stroke-width:2}.ar-wire{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.ar-wire.high,.ar-wire.valid{stroke:var(--ar-high)}.ar-wire.low,.ar-wire.invalid{stroke:var(--ar-low)}.ar-wire.neutral{stroke:var(--ar-ink)}.ar-window-zone{fill:#63bca7;opacity:.5}.ar-pointer{stroke:#d18130;stroke-width:3}.ar-ref{stroke:#6299ce;stroke-width:2;stroke-dasharray:5 3}.ar-scl{padding:14px;background:var(--ar-paper);color:var(--ar-ink);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 :root[data-theme=dark] .ar-lab{--ar-ink:#e0edf1;--ar-paper:#192b37;--ar-body:#294451;--ar-high:#65d5bf;--ar-low:#91a4af;--ar-line:#415864}
 @media(max-width:620px){.ar-config{gap:7px}.ar-field{flex-basis:125px}.ar-wordrow{gap:6px}.ar-diagram{padding:4px}.ar-bit{min-width:25px}}
+
+/* v0.13.10 — al aislar una agrupación de Karnaugh, todas sus celdas comparten su color. */
+.kmap .kcell.kselected{border-color:var(--kg);background:#fff;background:color-mix(in srgb,var(--kg) 13%,#fff);color:var(--kg);opacity:1}
+.kmap .kcell.kselected strong{color:var(--kg)}
+.kmap .kcell.kselected small{color:#53636e}

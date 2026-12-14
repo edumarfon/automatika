@@ -1,3 +1,10 @@
+# Automatika v0.13.10 — Corrección visual de Karnaugh
+
+- Corregido el resaltado de grupos compartidos del mapa de Karnaugh: al aislar un grupo, todas sus celdas (incluidas las X) usan el borde, fondo y valor del color seleccionado y muestran únicamente su identificador. Las demás celdas quedan atenuadas. «Todas» conserva las etiquetas de todas las pertenencias.
+- Motor de minimización, minitérminos, tabla y expresión sin cambios. 638 comprobaciones de selección con DOM simulado superadas; prueba reproducible en `node tests/karnaugh-selection.test.cjs`. Pendiente comprobación visual en navegador real.
+
+---
+
 # Automatika v0.13.9 — Aritmética digital e instrucciones PLC
 
 - Laboratorio de aritmética digital: patrones interactivos de 1, 4, 8, 16 y 32 bits, interpretación con/sin signo, C/B, V, Z y N, propagación seleccionable, equivalencias ANSI por etapas (conexiones mediante nombres de señal), ejercicios.

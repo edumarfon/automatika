@@ -20,7 +20,7 @@ Base: v0.13.8, commit `37c6369dbc3d74d25af78764ba8a14512c851495`. Estado inicial
 | 1 | Sistemas de numeración y codificación | Parcial | Conversor mejorado; BCD, Gray y ASCII pendientes. |
 | 2 | Memoria y direccionamiento Siemens S7 | Mejorado | 27 pruebas de modelo y 17 de DOM simulado históricas; apartados complementarios pendientes. |
 | 3 | Funciones y circuitos lógicos | Mejorado | Funciones elementales y editor gráfico; revisar funciones combinadas, cableado y persistencia. |
-| 4 | Simplificación de funciones lógicas | Mejorado | Notación corregida; revisión matemática completa pendiente. |
+| 4 | Simplificación de funciones lógicas | Mejorado | Notación corregida; v0.13.10: resaltado de celdas compartidas corregido; validación visual y matemática completa pendientes. |
 | 5 | Circuitos combinacionales | Mejorado | Modelo y fórmulas probados en v0.13.8; diagramas y hojas de datos pendientes de validación integral. |
 | 6 | Aritmética digital e instrucciones PLC | Mejorado | v0.13.9: 329266 pruebas de modelo; 24 diagramas ANSI generados; revisión visual pendiente. |
 | 7 | Circuitos secuenciales digitales | Pendiente | Revisión individual y visual. |
@@ -117,6 +117,11 @@ Mantener cuatro apartados dentro del mismo laboratorio: sumadores/restadores, co
 - 329266 comprobaciones automáticas del modelo y 24 de generación ANSI superadas. Prueba reproducible: `node tests/arithmetic.test.cjs`. No es una emulación exacta de STEP 7: OUT/ENO en error se simplifican, las conversiones fuera de rango se rechazan y no se cubre toda la matriz de tipos. Pendiente navegador real.
 
 ARI-01–07: abordadas mediante validación, redondeo, precisión, indicadores y anchuras ampliadas. ARI-08: notación y etiquetas separadas, pendiente inspección visual. ARI-09: EN/ENO incorporado con semántica didáctica; no equiparar a la gestión de errores de una CPU real. Referencias STEP 7: [ROUND](https://docs.tia.siemens.cloud/r/en-us/v21/fbd-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/round-round-numerical-value-s7-1200-s7-1500-s7-1200-g2), [CONVERT](https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/convert-convert-value-s7-1200-s7-1500-s7-1200-g2), [funciones matemáticas](https://docs.tia.siemens.cloud/r/en-us/v20/lad-s7-1200-s7-1500/math-functions-s7-1200-s7-1500). No se ha contrastado la matriz exhaustiva de tipos ni todos los estados de error por CPU.
+
+## Corrección v0.13.10 — selección de grupos de Karnaugh
+
+- Corregido el resaltado de grupos compartidos del mapa de Karnaugh: al aislar un grupo, todas sus celdas (incluidas las X) usan el borde, fondo y valor del color seleccionado y muestran únicamente su identificador. Las demás celdas quedan atenuadas. «Todas» conserva las etiquetas de todas las pertenencias.
+- Motor de minimización, minitérminos, tabla y expresión sin cambios. 638 comprobaciones de selección con DOM simulado superadas; prueba reproducible en `node tests/karnaugh-selection.test.cjs`. Pendiente comprobación visual en navegador real.
 
 ## Criterios para cerrar una revisión
 

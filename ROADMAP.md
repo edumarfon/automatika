@@ -1,6 +1,6 @@
 # Automatika — Hoja de ruta
 
-Estado de partida de la hoja de ruta: v0.13.8. Última revisión funcional: v0.13.9. Plataforma educativa para Automatización y Robótica Industrial. 38 laboratorios y recursos, agrupados en cuatro asignaturas.
+Estado de partida de la hoja de ruta: v0.13.8. Última revisión funcional: v0.13.10 (corrección visual de Karnaugh). Plataforma educativa para Automatización y Robótica Industrial. 38 laboratorios y recursos, agrupados en cuatro asignaturas.
 
 ## Objetivo
 
